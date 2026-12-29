@@ -510,6 +510,99 @@
     font-size: 13px;
     font-weight: 700;
   }
+  /* 잇톡 전용 지갑형 더보기 스타일 */
+  .it-more-wrap { padding: 14px 12px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .it-wallet-card {
+    background: linear-gradient(135deg, #1b1721 0%, #3a1122 65%, #6e102e 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 18px 16px 16px;
+    box-shadow: 0 10px 26px rgba(110, 16, 46, 0.22);
+  }
+  .it-profile-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .it-prof-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .it-avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: #fff; flex-shrink: 0;
+  }
+  .it-nick { font-size: 16px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .it-meta { font-size: 12px; color: rgba(255, 255, 255, 0.72); margin-top: 2px; font-weight: 600; }
+  .it-edit-btn {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.10);
+    color: #fff; border-radius: 999px;
+    padding: 6px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .it-jelly-row {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 10px; padding-top: 14px;
+  }
+  .it-jelly-label { font-size: 11.5px; color: rgba(255, 255, 255, 0.72); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .it-first-badge { background: #fb7185; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+  .it-jelly-num { font-size: 30px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; margin-top: 4px; }
+  .it-jelly-num small { font-size: 14px; font-weight: 700; opacity: 0.85; margin-left: 3px; }
+  .it-charge-btn {
+    border: 0; background: #fff; color: #7f1232;
+    font-size: 13.5px; font-weight: 900;
+    padding: 10px 18px; border-radius: 12px;
+    cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+  .it-charge-btn:active { transform: scale(0.97); }
+  .it-sec-label { font-size: 12px; font-weight: 800; color: #6b7280; padding: 2px 4px 0; }
+  .it-tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .it-tile {
+    border: 1px solid var(--line); background: var(--surface);
+    border-radius: 16px; padding: 14px 13px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 10px; text-align: left; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .it-tile-top { display: flex; align-items: center; justify-content: space-between; }
+  .it-tile-ico {
+    width: 34px; height: 34px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff1f5; color: var(--pink-deep);
+  }
+  .it-tile-ico.alt { background: #eff6ff; color: #1d4ed8; }
+  .it-tile-ico svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .it-tile-pts { font-size: 12px; font-weight: 900; color: var(--pink-deep); background: #fff1f5; padding: 3px 8px; border-radius: 999px; }
+  .it-tile-pts.alt { color: #1d4ed8; background: #eff6ff; }
+  .it-tile-title { font-size: 14px; font-weight: 800; color: #111827; line-height: 1.25; }
+  .it-tile-sub { font-size: 11.5px; color: #6b7280; margin-top: 3px; line-height: 1.3; }
+  .it-tile-cta {
+    width: 100%; border: 0; border-radius: 10px;
+    padding: 8px 0; font-size: 12.5px; font-weight: 800;
+    background: #1b1721; color: #fff; text-align: center; cursor: pointer;
+  }
+  .it-tile-cta.done { background: #f3f4f6; color: #9ca3af; }
+  .it-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .it-mini-btn {
+    border: 1px solid var(--line); background: var(--surface);
+    border-radius: 14px; padding: 13px 12px;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    font-size: 13.5px; font-weight: 800; color: #1f2937; cursor: pointer;
+  }
+  .it-mini-btn svg { width: 17px; height: 17px; stroke: #4b5563; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .it-footer-row {
+    border: 1px solid var(--line); background: var(--surface);
+    border-radius: 14px; padding: 13px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; text-align: left; cursor: pointer;
+  }
+  .it-footer-row strong { font-size: 13.5px; font-weight: 800; color: #111827; display: block; }
+  .it-footer-row small { font-size: 11.5px; color: #6b7280; display: block; margin-top: 2px; }
   .info-list-wrap { padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
   .info-row-btn {
     width: 100%;
@@ -880,91 +973,109 @@
       <div id="msg-list"></div>
     </section>
 
-    <!-- 4. 더보기 (레퍼런스 스타일: 3열 아이콘 + 충전 배너 + 카드 메뉴 + 이용안내) -->
+    <!-- 4. 더보기 (잇톡 전용 지갑형 대시보드) -->
     <section class="view" id="view-more">
       <!-- 4-0. 더보기 메인 -->
       <div class="more-sub active" id="panel-home">
-        <div class="hub-grid-3">
-          <button type="button" class="hub-btn-3" data-more-sec="profile">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="8" r="3.8"/><path d="M4 20v-1a6 6 0 0 1 6-6h2"/><path d="M16.5 14.5l3 3-4.5 4.5H12v-3l4.5-4.5Z"/></svg>
-            <span>프로필 수정</span>
-          </button>
-          <button type="button" class="hub-btn-3" data-more-sec="info">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none"/></svg>
-            <span>이용안내</span>
-          </button>
-          <button type="button" class="hub-btn-3" data-more-sec="settings">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-            <span>설정</span>
-          </button>
-        </div>
-
-        <div class="more-home-wrap">
-          <button type="button" class="charge-banner" data-more-sec="charge">
-            <span class="p-dot">J</span>
-            <span>젤리 충전하기</span>
-            <span class="bonus-tag">첫 충전 +50%</span>
-            <span style="color:#6b7280;font-weight:700;">›</span>
-          </button>
-
-          <button type="button" class="more-card" id="cs-open-btn">
-            <div class="more-card-left">
-              <svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19a3 3 0 0 1-3 3h-3"/></svg>
-              <div>
-                <div class="more-card-title">잇톡 고객센터 문의하기</div>
-                <div class="more-card-sub">ittalk365@gmail.com · 영업일 빠른 답변</div>
+        <div class="it-more-wrap">
+          <!-- 상단 내 프로필 · 젤리 지갑 통합 카드 -->
+          <div class="it-wallet-card">
+            <div class="it-profile-row">
+              <div class="it-prof-left">
+                <div class="it-avatar" id="hub-avatar">나</div>
+                <div style="min-width:0;">
+                  <div class="it-nick" id="hub-nick">이웃</div>
+                  <div class="it-meta" id="hub-meta">40세 · 남</div>
+                </div>
               </div>
+              <button type="button" class="it-edit-btn" data-more-sec="profile">프로필 수정 ›</button>
             </div>
-            <span style="color:#9ca3af;font-size:18px;">›</span>
-          </button>
-
-          <div class="more-card" style="cursor:default;">
-            <div class="more-card-left">
-              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+            <div class="it-jelly-row">
               <div>
-                <div class="more-card-title">매일 출석체크 하고 3젤리 받기</div>
-                <div class="more-card-sub" id="checkin-status">토크 1회 작성 시 +3젤리 지급</div>
+                <div class="it-jelly-label">
+                  보유 젤리
+                  <span class="it-first-badge" id="hub-first-badge">첫 충전 +50%</span>
+                </div>
+                <div class="it-jelly-num"><span id="hub-jelly">82</span><small>젤리</small></div>
               </div>
+              <button type="button" class="it-charge-btn" data-more-sec="charge">충전 +</button>
             </div>
-            <button type="button" class="more-pill" id="hub-checkin-btn">출석체크</button>
           </div>
 
-          <button type="button" class="more-card" id="ad-reward-btn">
-            <div class="more-card-left">
-              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none"/></svg>
+          <!-- 오늘의 무료 젤리 2칸 타일 -->
+          <div class="it-sec-label">오늘의 무료 젤리</div>
+          <div class="it-tile-grid">
+            <div class="it-tile" style="cursor:default;">
               <div>
-                <div class="more-card-title">광고 보고 무료 젤리 3개 받기</div>
-                <div class="more-card-sub" id="ad-reward-sub">하루 최대 1회 가능 (데모 슬롯)</div>
+                <div class="it-tile-top">
+                  <div class="it-tile-ico">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+                  </div>
+                  <span class="it-tile-pts">+3젤리</span>
+                </div>
+                <div style="margin-top:10px;">
+                  <div class="it-tile-title">토크 보상</div>
+                  <div class="it-tile-sub" id="checkin-status">24시간마다 글 1회 · +3젤리</div>
+                </div>
               </div>
+              <button type="button" class="it-tile-cta" id="hub-checkin-btn">글쓰기</button>
             </div>
-            <span class="more-pill" id="ad-reward-pill">받기</span>
-          </button>
 
-          <button type="button" class="more-card" id="coupon-open-btn">
-            <div class="more-card-left">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>
+            <div class="it-tile" id="ad-reward-btn">
               <div>
-                <div class="more-card-title">쿠폰 등록하기</div>
-                <div class="more-card-sub">이벤트 코드 입력 (체험 코드: ITTALK2026)</div>
+                <div class="it-tile-top">
+                  <div class="it-tile-ico alt">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none"/></svg>
+                  </div>
+                  <span class="it-tile-pts alt">+2젤리</span>
+                </div>
+                <div style="margin-top:10px;">
+                  <div class="it-tile-title">광고 보고 받기</div>
+                  <div class="it-tile-sub" id="ad-reward-sub">하루 1회 · 데모 슬롯</div>
+                </div>
+              </div>
+              <span class="it-tile-cta" id="ad-reward-pill">받기</span>
+            </div>
+          </div>
+
+          <!-- 친구 초대 슬림 카드 -->
+          <button type="button" class="it-footer-row" id="invite-open-btn">
+            <div style="display:flex;align-items:center;gap:11px;">
+              <div class="it-tile-ico" style="background:#fef3c7;color:#b45309;">
+                <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><line x1="12" y1="8" x2="12" y2="21"/><path d="M12 8H8.5a2 2 0 1 1 0-4C11 4 12 8 12 8Zm0 0h3.5a2 2 0 1 0 0-4C13 4 12 8 12 8Z"/></svg>
+              </div>
+              <div>
+                <strong>친구 초대하기</strong>
+                <small>링크 복사 · 정식 서버 연결 시 +10젤리</small>
               </div>
             </div>
             <span style="color:#9ca3af;font-size:18px;">›</span>
           </button>
 
-          <button type="button" class="more-card" id="invite-open-btn">
-            <div class="more-card-left">
-              <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><line x1="12" y1="8" x2="12" y2="21"/><path d="M12 8H8.5a2 2 0 1 1 0-4C11 4 12 8 12 8Zm0 0h3.5a2 2 0 1 0 0-4C13 4 12 8 12 8Z"/></svg>
-              <div>
-                <div class="more-card-title">친구 초대하고 10젤리 받기</div>
-                <div class="more-card-sub">초대 링크 복사 (정식 서버 연결 시 자동 지급)</div>
-              </div>
+          <!-- 이용안내 / 설정 2칸 버튼 -->
+          <div class="it-mini-grid">
+            <button type="button" class="it-mini-btn" data-more-sec="info">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none"/></svg>
+              이용안내
+            </button>
+            <button type="button" class="it-mini-btn" data-more-sec="settings">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+              설정
+            </button>
+          </div>
+
+          <!-- 고객센터 -->
+          <button type="button" class="it-footer-row" id="cs-open-btn">
+            <div>
+              <strong>잇톡 고객센터 문의하기</strong>
+              <small>ittalk365@gmail.com · 영업일 빠른 답변</small>
             </div>
             <span style="color:#9ca3af;font-size:18px;">›</span>
           </button>
 
           <div class="more-notice-bar">
             <span style="color:var(--pink);font-size:15px;">📢</span>
-            <span>잇톡과 함께 즐거운 채팅하세요!</span>
+            <span>잇톡과 함께 가볍고 안전한 동네 수다!</span>
           </div>
         </div>
       </div>
@@ -1030,7 +1141,7 @@
   </main>
 </div>
 
-<!-- ===== 출석체크 자동 팝업 Modal ===== -->
+<!-- ===== 24시간 토크 보상 자동 팝업 Modal ===== -->
 <div class="backdrop" id="checkin-backdrop" role="dialog" aria-modal="true">
   <div class="note-modal">
     <div class="note-head">24시간 출석 미션</div>
@@ -1188,24 +1299,6 @@
   </div>
 </div>
 
-<!-- ===== 쿠폰 등록 Modal ===== -->
-<div class="backdrop" id="coupon-backdrop" role="dialog" aria-modal="true">
-  <div class="note-modal">
-    <div class="note-head">쿠폰 등록</div>
-    <div class="note-body">
-      <div style="font-size:13px;color:#4b5563;margin-bottom:8px;">이벤트·프로모션 코드를 입력하면 젤리가 지급돼요.</div>
-      <input type="text" class="input" id="coupon-input" maxlength="24" placeholder="예: ITTALK2026" style="text-transform:uppercase;">
-      <ul class="note-notices">
-        <li>* 체험용 코드: <b>ITTALK2026</b> (+10젤리, 1회)</li>
-      </ul>
-    </div>
-    <div class="note-acts">
-      <button type="button" id="coupon-cancel">취소</button>
-      <button type="button" id="coupon-submit">등록</button>
-    </div>
-  </div>
-</div>
-
 <!-- ===== 고객센터 Modal ===== -->
 <div class="backdrop" id="cs-backdrop" role="dialog" aria-modal="true">
   <div class="note-modal">
@@ -1242,7 +1335,7 @@
   <div class="note-modal">
     <div class="note-head">회원 탈퇴하기</div>
     <div class="note-body" style="font-size:13.5px;color:#374151;line-height:1.55;">
-      탈퇴하면 현재 기기에 저장된 <b>프로필 · 작성한 토크 · 쪽지 · 젤리 · 쿠폰 내역</b>이 모두 초기화돼요.<br><br>
+      탈퇴하면 현재 기기에 저장된 <b>프로필 · 작성한 토크 · 쪽지 · 젤리 내역</b>이 모두 초기화돼요.<br><br>
       정식 서비스에서는 즉시 탈퇴 처리되며 <b>ittalk365@gmail.com</b> 요청으로도 3영업일 이내 삭제됩니다.
     </div>
     <div class="note-acts">
@@ -1532,6 +1625,16 @@
     const ageNum = Math.min(99, Math.max(20, parseInt(p.age, 10) || 30));
     document.getElementById('p-age').value = String(ageNum);
     document.getElementById('p-gender').value = p.gender;
+    const hNick = document.getElementById('hub-nick');
+    const hMeta = document.getElementById('hub-meta');
+    const hAv = document.getElementById('hub-avatar');
+    const hJelly = document.getElementById('hub-jelly');
+    const hFirst = document.getElementById('hub-first-badge');
+    if (hNick) hNick.textContent = p.name;
+    if (hMeta) hMeta.textContent = `${ageNum}세 · ${p.gender === 'f' ? '여' : '남'}`;
+    if (hAv) hAv.textContent = (p.name || '나').slice(0, 1);
+    if (hJelly) hJelly.textContent = getChoco().toLocaleString('ko-KR');
+    if (hFirst) hFirst.style.display = localStorage.getItem('dt_first_charge_done') ? 'none' : 'inline-block';
     document.getElementById('report-cnt').textContent = getReports().length + '건';
     document.getElementById('hidden-cnt').textContent = getHidden().length + '건';
     const regVal = document.getElementById('settings-region-val');
@@ -1663,15 +1766,15 @@
     const statusEl = document.getElementById('checkin-status');
     const hintEl = document.getElementById('write-reward-hint');
     if (st.ready) {
-      hubBtn.textContent = '출석체크';
+      hubBtn.textContent = '글쓰기';
       hubBtn.classList.remove('done');
-      if (statusEl) statusEl.textContent = '토크 1회 작성 시 바로 +3젤리 지급';
+      if (statusEl) statusEl.textContent = '24시간마다 글 1회 · +3젤리';
       if (hintEl) hintEl.style.display = 'block';
     } else {
       const left = fmtRemain(st.remainMs);
       hubBtn.textContent = '완료';
       hubBtn.classList.add('done');
-      if (statusEl) statusEl.textContent = `다음 팝업까지 ${left} 남음 (${fmtNextTime(st.nextAt)})`;
+      if (statusEl) statusEl.textContent = `다음 보상까지 ${left} 남음`;
       if (hintEl) hintEl.style.display = 'none';
     }
   }
@@ -1749,29 +1852,9 @@
       return;
     }
     localStorage.setItem('dt_ad_reward_day', todayKey);
-    setChoco(getChoco() + 3);
+    setChoco(getChoco() + 2);
     renderMore();
-    toast('광고 시청 완료! 무료 +3젤리 지급 (데모)');
-  });
-  // Coupon Modal
-  const couponBg = document.getElementById('coupon-backdrop');
-  const couponIn = document.getElementById('coupon-input');
-  const closeCoupon = () => couponBg.classList.remove('open');
-  document.getElementById('coupon-open-btn').addEventListener('click', () => { couponIn.value = ''; couponBg.classList.add('open'); setTimeout(() => couponIn.focus(), 60); });
-  document.getElementById('coupon-cancel').addEventListener('click', closeCoupon);
-  couponBg.addEventListener('click', e => { if (e.target === couponBg) closeCoupon(); });
-  document.getElementById('coupon-submit').addEventListener('click', () => {
-    const code = couponIn.value.trim().toUpperCase();
-    if (!code) { toast('쿠폰 코드를 입력해 주세요'); return; }
-    if (code === 'ITTALK2026') {
-      if (localStorage.getItem('dt_coupon_ITTALK2026')) { toast('이미 사용한 쿠폰이에요'); return; }
-      localStorage.setItem('dt_coupon_ITTALK2026', '1');
-      setChoco(getChoco() + 10);
-      closeCoupon();
-      toast('쿠폰 등록 완료! +10젤리 지급!');
-      return;
-    }
-    toast('유효하지 않은 쿠폰 코드예요 (체험: ITTALK2026)');
+    toast('광고 시청 완료! 무료 +2젤리 지급 (데모)');
   });
   // Invite friend
   document.getElementById('invite-open-btn').addEventListener('click', () => {
