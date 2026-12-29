@@ -982,7 +982,6 @@
           <div class="it-wallet-card">
             <div class="it-profile-row">
               <div class="it-prof-left">
-                <div class="it-avatar" id="hub-avatar">나</div>
                 <div style="min-width:0;">
                   <div class="it-nick" id="hub-nick">이웃</div>
                   <div class="it-meta" id="hub-meta">40세 · 남</div>
@@ -1619,6 +1618,22 @@
     pAgeSel.innerHTML = ageOpts;
   }
 
+  function localTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function renderAdReward() {
+    const adBtn = document.getElementById('ad-reward-pill');
+    const adSub = document.getElementById('ad-reward-sub');
+    const adDone = localStorage.getItem('dt_ad_reward_day') === localTodayKey();
+    if (adBtn) {
+      adBtn.textContent = adDone ? '완료' : '받기';
+      adBtn.classList.toggle('done', adDone);
+    }
+    if (adSub) adSub.textContent = adDone ? '오늘 보상 완료 · 자정(00:00)에 다시 받기' : '하루 1회 · 데모 슬롯';
+  }
+
   function renderMore() {
     const p = getProfile();
     document.getElementById('p-name').value = p.name;
@@ -1627,12 +1642,10 @@
     document.getElementById('p-gender').value = p.gender;
     const hNick = document.getElementById('hub-nick');
     const hMeta = document.getElementById('hub-meta');
-    const hAv = document.getElementById('hub-avatar');
     const hJelly = document.getElementById('hub-jelly');
     const hFirst = document.getElementById('hub-first-badge');
     if (hNick) hNick.textContent = p.name;
     if (hMeta) hMeta.textContent = `${ageNum}세 · ${p.gender === 'f' ? '여' : '남'}`;
-    if (hAv) hAv.textContent = (p.name || '나').slice(0, 1);
     if (hJelly) hJelly.textContent = getChoco().toLocaleString('ko-KR');
     if (hFirst) hFirst.style.display = localStorage.getItem('dt_first_charge_done') ? 'none' : 'inline-block';
     document.getElementById('report-cnt').textContent = getReports().length + '건';
@@ -1641,15 +1654,7 @@
     if (regVal) regVal.textContent = maxRadiusKm === 0 ? '전체 거리' : `${maxRadiusKm}km 이내`;
     const fTag = document.getElementById('first-bonus-tag');
     if (fTag) fTag.style.display = localStorage.getItem('dt_first_charge_done') ? 'none' : 'inline-block';
-    const adBtn = document.getElementById('ad-reward-pill');
-    const adSub = document.getElementById('ad-reward-sub');
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const adDone = localStorage.getItem('dt_ad_reward_day') === todayKey;
-    if (adBtn) {
-      adBtn.textContent = adDone ? '완료' : '받기';
-      adBtn.classList.toggle('done', adDone);
-    }
-    if (adSub) adSub.textContent = adDone ? '오늘 보상 완료 · 내일 다시 받을 수 있어요' : '하루 최대 1회 가능 (데모 슬롯)';
+    renderAdReward();
     const nBtn = document.getElementById('notify-toggle');
     if (nBtn) {
       const on = localStorage.getItem('dt_notify_on') !== '0';
@@ -1846,7 +1851,7 @@
   }));
   // Daily Ad Reward (demo slot)
   document.getElementById('ad-reward-btn').addEventListener('click', () => {
-    const todayKey = new Date().toISOString().slice(0, 10);
+    const todayKey = localTodayKey();
     if (localStorage.getItem('dt_ad_reward_day') === todayKey) {
       toast('오늘 광고 보상은 이미 받았어요. 내일 다시 받아 주세요!');
       return;
@@ -2130,7 +2135,7 @@
   renderTalks();
   renderMsgs();
   setTimeout(scheduleCheckinTimer, 350);
-  setInterval(() => { renderCheckin(); maybeAutoOpenCheckin(); }, 30000);
+  setInterval(() => { renderCheckin(); renderAdReward(); maybeAutoOpenCheckin(); }, 30000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { renderCheckin(); scheduleCheckinTimer(); }
   });
