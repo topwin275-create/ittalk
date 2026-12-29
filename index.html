@@ -1337,6 +1337,9 @@
     return Number.isFinite(n) ? n : 1.5;
   }
 
+  function fmtKm(d) {
+    return Math.max(0, Math.floor(Number(d) || 0)) + 'km';
+  }
   function getChoco() {
     const r = localStorage.getItem(CHOCO_KEY);
     return (r !== null && Number.isFinite(parseInt(r, 10))) ? parseInt(r, 10) : 82;
@@ -1453,12 +1456,12 @@
             <div class="talk-meta">
               <span>${rel(p.ts)}</span>
               <span class="nick-${g}">${esc(p.nick)}${p.age ? '(' + p.age + '세)' : ''}</span>
-              <span class="km">${p._km}km</span>
+              <span class="km">${fmtKm(p._km)}</span>
             </div>
           </div>
           <div class="row-actions">
             <button type="button" class="more-dot" data-more-id="${esc(p.id)}" data-more-nick="${esc(p.nick)}" data-more-text="${esc(p.text)}" data-more-mine="${p.nick === me ? '1' : '0'}">⋮</button>
-            <button type="button" class="note-btn" data-note-nick="${esc(p.nick)}" data-note-gender="${g}" data-note-sub="${p.age ? p.age + '세 · ' : ''}${p._km}km">
+            <button type="button" class="note-btn" data-note-nick="${esc(p.nick)}" data-note-gender="${g}" data-note-sub="${p.age ? p.age + '세 · ' : ''}${fmtKm(p._km)}">
               <span>쪽지</span><span>쓰기</span>
             </button>
           </div>
@@ -1485,9 +1488,9 @@
             ${u.fast ? '<span class="bdg bdg-fast">빠른답장</span>' : ''}
           </div>
           <div class="u-bio">${esc(u.bio)}</div>
-          <div class="u-meta"><b style="color:#111827;">${u._km}km</b> · ${u.lastSec}초전 접속</div>
+          <div class="u-meta"><b style="color:#111827;">${fmtKm(u._km)}</b> · ${u.lastSec}초전 접속</div>
         </div>
-        <button type="button" class="note-btn" data-note-nick="${esc(u.nick)}" data-note-gender="${u.gender}" data-note-sub="${u.age}세 · ${u._km}km">
+        <button type="button" class="note-btn" data-note-nick="${esc(u.nick)}" data-note-gender="${u.gender}" data-note-sub="${u.age}세 · ${fmtKm(u._km)}">
           <span>쪽지</span><span>쓰기</span>
         </button>
       </div>
