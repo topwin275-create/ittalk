@@ -116,6 +116,55 @@
     border-bottom: 1px solid var(--line);
   }
   .strip.hidden { display: none; }
+  .talk-tabs {
+    flex-shrink: 0;
+    display: flex;
+    align-items: stretch;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 0;
+    overflow-x: auto;
+  }
+  .talk-tabs::-webkit-scrollbar { display: none; }
+  .talk-tabs.hidden { display: none; }
+  .ttab {
+    flex: 1 0 auto;
+    min-width: 0;
+    border: 0;
+    border-bottom: 2.5px solid transparent;
+    background: transparent;
+    color: #374151;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 10px 4px 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .ttab.active {
+    color: var(--pink-deep);
+    border-bottom-color: var(--pink);
+    font-weight: 800;
+  }
+  .ttab-write {
+    flex: 1.18 0 auto;
+    border-left: 1px solid var(--line);
+    color: #111827;
+    font-weight: 800;
+  }
+  .ttab-write:active { background: var(--pink-soft); color: var(--pink-deep); }
+  .sub-strip {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    background: #fafafa;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .sub-strip::-webkit-scrollbar { display: none; }
+  .sub-strip.hidden { display: none; }
   .strip-left { display: flex; gap: 5px; overflow-x: auto; }
   .strip-left::-webkit-scrollbar { display: none; }
   .chip {
@@ -653,16 +702,18 @@
     </button>
   </nav>
 
-  <!-- Talk Filter Strip -->
-  <div class="strip" id="talk-strip">
-    <div class="strip-left">
-      <button type="button" class="chip active" data-tf="전체">전체</button>
-      <button type="button" class="chip" data-tf="근처">근처순</button>
-      <button type="button" class="chip" data-tf="사진">사진</button>
-      <button type="button" class="chip" data-tf="내글">내토크</button>
-    </div>
-    <button type="button" class="region-btn" id="talk-region-btn" data-open-region="1">전체 지역 ▾</button>
+  <!-- Talk Filter Strip (사진처럼 가로 한 줄 탭) -->
+  <div class="talk-tabs" id="talk-strip">
+    <button type="button" class="ttab active" data-tf="전체">전체</button>
+    <button type="button" class="ttab" data-tf="사진">사진</button>
+    <button type="button" class="ttab" data-tf="지역">지역</button>
+    <button type="button" class="ttab" data-tf="동네">동네</button>
+    <button type="button" class="ttab" data-tf="근처">근처</button>
+    <button type="button" class="ttab" data-tf="내글">내토크</button>
+    <button type="button" class="ttab ttab-write" id="tab-write-btn">토크쓰기</button>
   </div>
+  <div class="sub-strip hidden" id="region-substrip"></div>
+  <div class="sub-strip hidden" id="dong-substrip"></div>
 
   <!-- Nearby Filter Strip (응큼톡 style!) -->
   <div class="strip hidden" id="nearby-strip">
@@ -955,6 +1006,10 @@
   let nSort = '거리순';
   let selectedRegion = localStorage.getItem(REGION_KEY) || '전체';
   if (!REGIONS.includes(selectedRegion)) selectedRegion = '전체';
+  let tArea = '전체';
+  let tDong = '내동네';
+  const AREA_CHIPS = ['전체', '서울 전체', '경기·인천', '부산·경남', '대구·경북', '대전·충청', '광주·전라', '강원·제주'];
+  const DONG_CHIPS = ['내동네', ...SEOUL_AREAS];
   let pendingNote = null;
   let pendingThumb = '';
   let sheetTarget = null;
@@ -1097,13 +1152,31 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function renderTalkSubstrips() {
+    const rEl = document.getElementById('region-substrip');
+    const dEl = document.getElementById('dong-substrip');
+    if (rEl) {
+      rEl.classList.toggle('hidden', currentTab !== 'talk' || tFilter !== '지역');
+      rEl.innerHTML = AREA_CHIPS.map(a => `<button type="button" class="chip ${tArea === a ? 'active' : ''}" data-pick-area="${esc(a)}">${esc(a === '서울 전체' ? '서울' : (a === '전체' ? '전국' : a))}</button>`).join('');
+    }
+    if (dEl) {
+      dEl.classList.toggle('hidden', currentTab !== 'talk' || tFilter !== '동네');
+      dEl.innerHTML = DONG_CHIPS.map(d => `<button type="button" class="chip ${tDong === d ? 'active' : ''}" data-pick-dong="${esc(d)}">${esc(d === '내동네' ? '내 동네(5km)' : d)}</button>`).join('');
+    }
+  }
+
   function renderTalks() {
     const me = getProfile().name;
     const isSvg = (s) => typeof s === 'string' && s.startsWith('data:image/svg+xml');
     let list = getTalks().map(p => ({ ...p, region: p.region || '종로·중구', _km: km(p) }));
-    list = list.filter(p => matchRegion(p.region, selectedRegion));
     if (tFilter === '근처') list.sort((a, b) => a._km - b._km);
     else if (tFilter === '사진') list = list.filter(p => p.thumb && !isSvg(p.thumb));
+    else if (tFilter === '지역') list = list.filter(p => matchRegion(p.region, tArea));
+    else if (tFilter === '동네') {
+      if (tDong === '내동네') list = list.filter(p => p._km <= 5);
+      else list = list.filter(p => p.region === tDong);
+      list.sort((a, b) => a._km - b._km);
+    }
     else if (tFilter === '내글') list = list.filter(p => p.nick === me);
 
     document.getElementById('talk-list').innerHTML = list.length ? list.map(p => {
@@ -1202,6 +1275,7 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
     document.getElementById('talk-strip').classList.toggle('hidden', tab !== 'talk');
+    renderTalkSubstrips();
     document.getElementById('nearby-strip').classList.toggle('hidden', tab !== 'nearby');
     document.getElementById('msg-strip').classList.toggle('hidden', tab !== 'msg');
     if (tab === 'talk') renderTalks();
@@ -1222,8 +1296,24 @@
   document.querySelectorAll('[data-tf]').forEach(c => c.addEventListener('click', () => {
     tFilter = c.dataset.tf;
     document.querySelectorAll('[data-tf]').forEach(x => x.classList.toggle('active', x === c));
+    renderTalkSubstrips();
     renderTalks();
   }));
+  document.getElementById('tab-write-btn').addEventListener('click', openWriteModal);
+  document.getElementById('region-substrip').addEventListener('click', e => {
+    const b = e.target.closest('[data-pick-area]');
+    if (!b) return;
+    tArea = b.dataset.pickArea;
+    renderTalkSubstrips();
+    renderTalks();
+  });
+  document.getElementById('dong-substrip').addEventListener('click', e => {
+    const b = e.target.closest('[data-pick-dong]');
+    if (!b) return;
+    tDong = b.dataset.pickDong;
+    renderTalkSubstrips();
+    renderTalks();
+  });
   document.querySelectorAll('[data-nf]').forEach(c => c.addEventListener('click', () => {
     nGender = c.dataset.nf;
     document.querySelectorAll('[data-nf]').forEach(x => x.classList.toggle('active', x === c));
@@ -1545,6 +1635,7 @@
   });
 
   renderRegionUI();
+  renderTalkSubstrips();
   renderChoco();
   renderCheckin();
   renderTalks();
