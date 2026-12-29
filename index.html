@@ -145,6 +145,51 @@
     padding: 6px 10px;
     cursor: pointer;
   }
+  .region-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid #d7dce4;
+    background: #fff;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .region-btn.active {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: #fff;
+  }
+  .region-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .region-opt {
+    border: 1px solid #e2e6ed;
+    background: #f8f9fb;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .region-opt.active {
+    background: var(--pink-soft);
+    border-color: var(--pink);
+    color: var(--pink-deep);
+    font-weight: 800;
+  }
+  .bdg-region { background: #f1f5f9; color: #475569; }
 
   /* ===== Main Scroll ===== */
   .main {
@@ -616,6 +661,7 @@
       <button type="button" class="chip" data-tf="사진">사진</button>
       <button type="button" class="chip" data-tf="내글">내토크</button>
     </div>
+    <button type="button" class="region-btn" id="talk-region-btn" data-open-region="1">전체 지역 ▾</button>
   </div>
 
   <!-- Nearby Filter Strip (응큼톡 style!) -->
@@ -625,7 +671,10 @@
       <button type="button" class="chip" data-nf="f">여자</button>
       <button type="button" class="chip" data-nf="m">남자</button>
     </div>
-    <button type="button" class="sort-btn" id="nearby-sort-btn">거리순</button>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button type="button" class="region-btn" id="nearby-region-btn" data-open-region="1">전체 지역 ▾</button>
+      <button type="button" class="sort-btn" id="nearby-sort-btn">거리순</button>
+    </div>
   </div>
 
   <!-- Msg Utility Strip -->
@@ -764,6 +813,10 @@
     <div style="padding:14px 16px;">
       <div id="write-reward-hint" style="display:none;margin:0 0 10px;padding:8px 10px;border-radius:8px;background:#fff1f2;color:var(--pink-deep);font-size:12.5px;font-weight:700;">지금 글 등록하면 출석 보상 +3젤리가 지급돼요!</div>
       <textarea class="textarea" id="w-text" maxlength="160" placeholder="지금 근처 이웃에게 남길 한마디를 써 보세요."></textarea>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px;">
+        <label for="w-region" style="font-size:12.5px;font-weight:800;color:#374151;flex-shrink:0;">지역·동네</label>
+        <select id="w-region" class="select" style="flex:1;height:36px;font-size:13px;padding:0 8px;"></select>
+      </div>
       <input type="file" id="w-photo" accept="image/*" style="margin-top:10px;font-size:12.5px;">
       <img id="w-pv" class="thumb-pv" alt="미리보기">
     </div>
@@ -860,6 +913,20 @@
   </div>
 </div>
 
+<!-- ===== 지역·동네 선택 Modal ===== -->
+<div class="backdrop" id="region-backdrop" role="dialog" aria-modal="true">
+  <div class="note-modal">
+    <div class="note-head" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>지역 · 동네 선택</span>
+      <button type="button" id="region-close" style="border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <div class="region-grid" id="region-grid"></div>
+    <div style="border-top:1px solid #e9ecf1;">
+      <button type="button" id="region-ok" style="width:100%;height:44px;border:0;background:#fff;color:var(--pink-deep);font-size:14px;font-weight:800;cursor:pointer;">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -875,6 +942,10 @@
   const REPORTS_KEY = 'dt_reports_v1';
   const CHECKIN_AT_KEY = 'dt_checkin_at';
   const CHECKIN_DISMISS_KEY = 'dt_checkin_dismissed_for';
+  const REGION_KEY = 'dt_region_v1';
+  const SEOUL_AREAS = ['종로·중구', '강남·서초', '마포·홍대', '성수·건대', '영등포·여의도'];
+  const REGIONS = ['전체', '서울 전체', ...SEOUL_AREAS, '경기·인천', '부산·경남', '대구·경북', '대전·충청', '광주·전라', '강원·제주'];
+  const WRITE_REGIONS = [...SEOUL_AREAS, '경기·인천', '부산·경남', '대구·경북', '대전·충청', '광주·전라', '강원·제주'];
   let checkinTimer = null;
 
   let myCoords = null;
@@ -882,6 +953,8 @@
   let tFilter = '전체';
   let nGender = '전체';
   let nSort = '거리순';
+  let selectedRegion = localStorage.getItem(REGION_KEY) || '전체';
+  if (!REGIONS.includes(selectedRegion)) selectedRegion = '전체';
   let pendingNote = null;
   let pendingThumb = '';
   let sheetTarget = null;
@@ -896,21 +969,47 @@
   }
 
   const USERS = [
-    { id: 'u1', nick: '달리기좋아', gender: 'f', age: 27, distKm: 0.6, lat: 37.582, lng: 126.982, bio: '저녁 5km 러닝 메이트 구해요', fast: true, lastSec: 4, bg: '#ec4899' },
-    { id: 'u2', nick: '조용한수다', gender: 'f', age: 30, distKm: 1.2, lat: 37.579, lng: 126.971, bio: '편하게 수다 떨 동네 이웃', fast: true, lastSec: 18, bg: '#f43f5e' },
-    { id: 'u3', nick: '퇴근보드', gender: 'm', age: 32, distKm: 2.3, lat: 37.566, lng: 126.991, bio: '평일 퇴근 후 보드게임 한 판', fast: false, lastSec: 9, bg: '#2563eb' },
-    { id: 'u4', nick: '겨울이야기', gender: 'f', age: 33, distKm: 4.1, lat: 37.551, lng: 126.942, bio: '야경 드라이브·사진 좋아요', fast: true, lastSec: 42, bg: '#9333ea' },
-    { id: 'u5', nick: '아침등산', gender: 'm', age: 41, distKm: 3.0, lat: 37.585, lng: 126.960, bio: '주말 아침 가볍게 등산하실 분', fast: false, lastSec: 15, bg: '#0d9488' },
-    { id: 'u6', nick: '주말라이딩', gender: 'm', age: 38, distKm: 6.2, lat: 37.549, lng: 126.925, bio: '한강 자전거 같이 타실 분', fast: true, lastSec: 2, bg: '#0284c7' }
+    { id: 'u1', nick: '달리기좋아', gender: 'f', age: 27, distKm: 0.6, lat: 37.582, lng: 126.982, region: '종로·중구', bio: '저녁 5km 러닝 메이트 구해요', fast: true, lastSec: 4, bg: '#ec4899' },
+    { id: 'u2', nick: '조용한수다', gender: 'f', age: 30, distKm: 1.2, lat: 37.579, lng: 126.971, region: '종로·중구', bio: '편하게 수다 떨 동네 이웃', fast: true, lastSec: 18, bg: '#f43f5e' },
+    { id: 'u3', nick: '퇴근보드', gender: 'm', age: 32, distKm: 2.3, lat: 37.566, lng: 126.991, region: '성수·건대', bio: '평일 퇴근 후 보드게임 한 판', fast: false, lastSec: 9, bg: '#2563eb' },
+    { id: 'u4', nick: '겨울이야기', gender: 'f', age: 33, distKm: 4.1, lat: 37.551, lng: 126.942, region: '마포·홍대', bio: '야경 드라이브·사진 좋아요', fast: true, lastSec: 42, bg: '#9333ea' },
+    { id: 'u5', nick: '아침등산', gender: 'm', age: 41, distKm: 3.0, lat: 37.585, lng: 126.960, region: '종로·중구', bio: '주말 아침 가볍게 등산하실 분', fast: false, lastSec: 15, bg: '#0d9488' },
+    { id: 'u6', nick: '주말라이딩', gender: 'm', age: 38, distKm: 6.2, lat: 37.549, lng: 126.925, region: '마포·홍대', bio: '한강 자전거 같이 타실 분', fast: true, lastSec: 2, bg: '#0284c7' },
+    { id: 'u7', nick: '강남심야산책', gender: 'f', age: 29, distKm: 8.4, lat: 37.498, lng: 127.028, region: '강남·서초', bio: '퇴근하고 가볍게 이야기 나눌 분', fast: true, lastSec: 11, bg: '#db2777' },
+    { id: 'u8', nick: '수원야간러닝', gender: 'm', age: 35, distKm: 28.5, lat: 37.263, lng: 127.028, region: '경기·인천', bio: '수원·용인 근처 수다·운동 친구', fast: false, lastSec: 27, bg: '#4f46e5' },
+    { id: 'u9', nick: '해운대바람', gender: 'f', age: 31, distKm: 325.0, lat: 35.163, lng: 129.163, region: '부산·경남', bio: '부산 밤바다 보면서 수다 떨 분', fast: true, lastSec: 6, bg: '#0ea5e9' }
   ];
 
   const SEEDS = [
-    { id: 't1', nick: '달리기좋아', gender: 'f', age: 27, distKm: 0.6, lat: 37.582, lng: 126.982, text: '오늘 저녁 가볍게 5km 뛰실 분 계신가요?', fast: true, ts: Date.now() - 1000 * 25 },
-    { id: 't2', nick: '조용한수다', gender: 'f', age: 30, distKm: 1.2, lat: 37.579, lng: 126.971, text: 'ㅎㅇ 저녁 뭐 드실 예정이세요?', fast: true, ts: Date.now() - 1000 * 75 },
-    { id: 't3', nick: '퇴근보드', gender: 'm', age: 32, distKm: 2.3, lat: 37.566, lng: 126.991, text: '퇴근하고 보드게임 한 판 하실 분 구해요', ts: Date.now() - 1000 * 190 },
-    { id: 't4', nick: '겨울이야기', gender: 'f', age: 33, distKm: 4.1, lat: 37.551, lng: 126.942, text: '오늘 밤 시야 좋아서 드라이브 가기 딱이네요', fast: true, ts: Date.now() - 1000 * 540 },
-    { id: 't5', nick: '아침등산', gender: 'm', age: 41, distKm: 3.0, lat: 37.585, lng: 126.960, text: '주말 아침 산책·등산 함께하실 이웃분!', ts: Date.now() - 1000 * 960 }
+    { id: 't1', nick: '달리기좋아', gender: 'f', age: 27, distKm: 0.6, lat: 37.582, lng: 126.982, region: '종로·중구', text: '오늘 저녁 가볍게 5km 뛰실 분 계신가요?', fast: true, ts: Date.now() - 1000 * 25 },
+    { id: 't2', nick: '조용한수다', gender: 'f', age: 30, distKm: 1.2, lat: 37.579, lng: 126.971, region: '종로·중구', text: 'ㅎㅇ 저녁 뭐 드실 예정이세요?', fast: true, ts: Date.now() - 1000 * 75 },
+    { id: 't3', nick: '퇴근보드', gender: 'm', age: 32, distKm: 2.3, lat: 37.566, lng: 126.991, region: '성수·건대', text: '퇴근하고 보드게임 한 판 하실 분 구해요', ts: Date.now() - 1000 * 190 },
+    { id: 't4', nick: '겨울이야기', gender: 'f', age: 33, distKm: 4.1, lat: 37.551, lng: 126.942, region: '마포·홍대', text: '오늘 밤 시야 좋아서 드라이브 가기 딱이네요', fast: true, ts: Date.now() - 1000 * 540 },
+    { id: 't5', nick: '아침등산', gender: 'm', age: 41, distKm: 3.0, lat: 37.585, lng: 126.960, region: '종로·중구', text: '주말 아침 산책·등산 함께하실 이웃분!', ts: Date.now() - 1000 * 960 },
+    { id: 't6', nick: '강남심야산책', gender: 'f', age: 29, distKm: 8.4, lat: 37.498, lng: 127.028, region: '강남·서초', text: '강남역 쪽 퇴근길 수다 떨 분 계세요?', fast: true, ts: Date.now() - 1000 * 1320 },
+    { id: 't7', nick: '수원야간러닝', gender: 'm', age: 35, distKm: 28.5, lat: 37.263, lng: 127.028, region: '경기·인천', text: '경기 남부 쪽 주말 드라이브 코스 추천 부탁드려요', ts: Date.now() - 1000 * 1860 },
+    { id: 't8', nick: '해운대바람', gender: 'f', age: 31, distKm: 325.0, lat: 35.163, lng: 129.163, region: '부산·경남', text: '부산 오늘 날씨 진짜 좋네요 ㅎㅎ 편하게 쪽지 주세요', fast: true, ts: Date.now() - 1000 * 2400 }
   ];
+
+  function matchRegion(itemRegion, sel) {
+    if (!sel || sel === '전체') return true;
+    const r = itemRegion || '종로·중구';
+    if (sel === '서울 전체') return SEOUL_AREAS.includes(r);
+    return r === sel;
+  }
+  function renderRegionUI() {
+    const label = selectedRegion === '전체' ? '전체 지역 ▾' : `${selectedRegion} ▾`;
+    ['talk-region-btn', 'nearby-region-btn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = label;
+      el.classList.toggle('active', selectedRegion !== '전체');
+    });
+    const grid = document.getElementById('region-grid');
+    if (grid) {
+      grid.innerHTML = REGIONS.map(r => `<button type="button" class="region-opt ${r === selectedRegion ? 'active' : ''}" data-pick-region="${esc(r)}">${esc(r === '전체' ? '전국 전체' : r)}</button>`).join('');
+    }
+  }
 
   function haversine(a, b, c, d) {
     const R = 6371, dl = (c - a) * Math.PI / 180, dn = (d - b) * Math.PI / 180;
@@ -1001,7 +1100,8 @@
   function renderTalks() {
     const me = getProfile().name;
     const isSvg = (s) => typeof s === 'string' && s.startsWith('data:image/svg+xml');
-    let list = getTalks().map(p => ({ ...p, _km: km(p) }));
+    let list = getTalks().map(p => ({ ...p, region: p.region || '종로·중구', _km: km(p) }));
+    list = list.filter(p => matchRegion(p.region, selectedRegion));
     if (tFilter === '근처') list.sort((a, b) => a._km - b._km);
     else if (tFilter === '사진') list = list.filter(p => p.thumb && !isSvg(p.thumb));
     else if (tFilter === '내글') list = list.filter(p => p.nick === me);
@@ -1010,6 +1110,7 @@
       const g = p.gender || 'n';
       const thumb = (p.thumb && !isSvg(p.thumb)) ? `<img class="talk-thumb" src="${p.thumb}" alt="사진">` : '';
       const bdgs = [
+        `<span class="bdg bdg-region">${esc(p.region)}</span>`,
         p.fast ? '<span class="bdg bdg-fast">빠른답장</span>' : ''
       ].filter(Boolean).join('');
       return `
@@ -1026,39 +1127,41 @@
           </div>
           <div class="row-actions">
             <button type="button" class="more-dot" data-more-id="${esc(p.id)}" data-more-nick="${esc(p.nick)}" data-more-text="${esc(p.text)}" data-more-mine="${p.nick === me ? '1' : '0'}">⋮</button>
-            <button type="button" class="note-btn" data-note-nick="${esc(p.nick)}" data-note-gender="${g}" data-note-sub="${p.age ? p.age + '세 · ' : ''}${p._km}km">
+            <button type="button" class="note-btn" data-note-nick="${esc(p.nick)}" data-note-gender="${g}" data-note-sub="${esc(p.region)} · ${p.age ? p.age + '세 · ' : ''}${p._km}km">
               <span>쪽지</span><span>쓰기</span>
             </button>
           </div>
         </article>`;
-    }).join('') : '<div class="empty">조건에 맞는 토크가 없어요.</div>';
+    }).join('') : '<div class="empty">선택한 지역에 맞는 토크가 없어요.</div>';
   }
 
   const SILHOUETTE_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12Zm0 2c-4.1 0-7.5 2.2-7.5 5v1h15v-1c0-2.8-3.4-5-7.5-5Z"/></svg>';
 
   function renderNearby() {
-    let list = USERS.map(u => ({ ...u, _km: km(u) }));
+    let list = USERS.map(u => ({ ...u, region: u.region || '종로·중구', _km: km(u) }));
+    list = list.filter(u => matchRegion(u.region, selectedRegion));
     if (nGender !== '전체') list = list.filter(u => u.gender === nGender);
     if (nSort === '거리순') list.sort((a, b) => a._km - b._km);
     else list.sort((a, b) => a.lastSec - b.lastSec);
 
-    document.getElementById('nearby-list').innerHTML = list.map(u => `
+    document.getElementById('nearby-list').innerHTML = list.length ? list.map(u => `
       <div class="user-row">
         <div class="u-avatar ${u.gender}">${SILHOUETTE_SVG}</div>
         <div class="u-info">
           <div class="u-name">
             <span class="nick-${u.gender}">${esc(u.nick)}</span>
             <span style="font-size:12px;color:#6b7280;font-weight:600;">${u.age}세</span>
+            <span class="bdg bdg-region">${esc(u.region)}</span>
             ${u.fast ? '<span class="bdg bdg-fast">빠른답장</span>' : ''}
           </div>
           <div class="u-bio">${esc(u.bio)}</div>
           <div class="u-meta"><b style="color:#111827;">${u._km}km</b> · ${u.lastSec}초전 접속</div>
         </div>
-        <button type="button" class="note-btn" data-note-nick="${esc(u.nick)}" data-note-gender="${u.gender}" data-note-sub="${u.age}세 · ${u._km}km">
+        <button type="button" class="note-btn" data-note-nick="${esc(u.nick)}" data-note-gender="${u.gender}" data-note-sub="${esc(u.region)} · ${u.age}세 · ${u._km}km">
           <span>쪽지</span><span>쓰기</span>
         </button>
       </div>
-    `).join('');
+    `).join('') : '<div class="empty">선택한 지역에 맞는 이웃이 없어요.</div>';
   }
 
   function renderMsgs() {
@@ -1131,6 +1234,32 @@
     document.getElementById('nearby-sort-btn').textContent = nSort;
     renderNearby();
   });
+
+  // Region Filter Modal
+  const regionBg = document.getElementById('region-backdrop');
+  const closeRegion = () => regionBg.classList.remove('open');
+  document.querySelectorAll('[data-open-region]').forEach(b => b.addEventListener('click', () => {
+    renderRegionUI();
+    regionBg.classList.add('open');
+  }));
+  document.getElementById('region-close').addEventListener('click', closeRegion);
+  document.getElementById('region-ok').addEventListener('click', closeRegion);
+  regionBg.addEventListener('click', e => { if (e.target === regionBg) closeRegion(); });
+  document.getElementById('region-grid').addEventListener('click', e => {
+    const btn = e.target.closest('[data-pick-region]');
+    if (!btn) return;
+    selectedRegion = btn.dataset.pickRegion;
+    localStorage.setItem(REGION_KEY, selectedRegion);
+    renderRegionUI();
+    renderTalks();
+    renderNearby();
+    closeRegion();
+    toast(selectedRegion === '전체' ? '전국 전체 지역 보기' : `지역 필터: ${selectedRegion}`);
+  });
+  const wRegionSel = document.getElementById('w-region');
+  if (wRegionSel) {
+    wRegionSel.innerHTML = WRITE_REGIONS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+  }
 
   // 24-hour rolling check-in (+3 jelly)
   function getCheckinState() {
@@ -1318,6 +1447,7 @@
     document.getElementById('w-text').value = '';
     document.getElementById('w-photo').value = '';
     document.getElementById('w-pv').classList.remove('show');
+    if (wRegionSel) wRegionSel.value = WRITE_REGIONS.includes(selectedRegion) ? selectedRegion : '종로·중구';
     renderCheckin();
     writeBg.classList.add('open');
   }
@@ -1350,9 +1480,10 @@
     const text = document.getElementById('w-text').value.trim();
     if (!text) { toast('내용을 입력해 주세요'); return; }
     const p = getProfile();
+    const region = (wRegionSel && wRegionSel.value) || '종로·중구';
     const id = 'p' + Date.now();
     localStorage.setItem('dt_post_' + id, JSON.stringify({
-      id, nick: p.name, gender: p.gender, age: p.age, distKm: 0.1, text,
+      id, nick: p.name, gender: p.gender, age: p.age, distKm: 0.1, region, text,
       fast: true, thumb: pendingThumb || undefined, ts: Date.now()
     }));
     const ci = getCheckinState();
@@ -1413,6 +1544,7 @@
     }
   });
 
+  renderRegionUI();
   renderChoco();
   renderCheckin();
   renderTalks();
