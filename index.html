@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>잇톡 — 토크·쪽지</title>
+<style>
+  :root {
+    --pink: #ff2a4d;
+    --pink-deep: #d61637;
+    --pink-soft: #fff1f3;
+    --pink-border: #fecdd3;
+    --blue: #2563eb;
+    --teal: #0d9488;
+    --bg: #f4f5f8;
+    --surface: #ffffff;
+    --ink: #111827;
+    --sub: #6b7280;
+    --line: #e9ecf1;
+    --dark-bar: #1e2128;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #dfe3ea;
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 28px rgba(0, 0, 0, 0.1);
+  }
+
+  /* ===== Top Hot-Pink Bar ===== */
+  .topbar {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: calc(50px + var(--safe-t));
+    padding: var(--safe-t) 12px 0;
+    background: linear-gradient(135deg, #ff3b5c 0%, #e11d48 100%);
+    color: #fff;
+    z-index: 25;
+  }
+  .choco-pill {
+    justify-self: start;
+    border: 0;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .choco-pill .dot-c {
+    font-size: 13px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    color: #fff;
+  }
+  .gps-pill {
+    justify-self: end;
+    border: 0;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .gps-pill.on { background: #fff; color: var(--pink-deep); }
+
+  .pink-full.done {
+    background: #9ca3af;
+  }
+
+  /* ===== Sub Filter Strip (Talk / Nearby) ===== */
+  .strip {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .strip.hidden { display: none; }
+  .strip-left { display: flex; gap: 5px; overflow-x: auto; }
+  .strip-left::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    border: 1px solid #e2e6ed;
+    background: #f6f7fa;
+    color: #4b5563;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--pink-soft);
+    border-color: var(--pink);
+    color: var(--pink-deep);
+  }
+  .sort-btn {
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 8px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+
+  /* ===== Main Scroll ===== */
+  .main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--bg);
+    padding-bottom: 12px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== Talk Rows (compact energy + modern badges) ===== */
+  .talk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px 12px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .talk-row.pinned {
+    background: linear-gradient(90deg, #fff1f3 0%, #ffffff 72%);
+    border-left: 4px solid var(--pink);
+    padding-left: 10px;
+  }
+  .talk-thumb {
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+  }
+  .talk-body { flex: 1; min-width: 0; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .bdg {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+  .bdg-top { background: var(--pink); color: #fff; }
+  .bdg-fast { background: #dcfce7; color: #166534; }
+  .bdg-flash { background: var(--amber-soft); color: var(--amber); }
+
+  .talk-text {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--ink);
+    word-break: break-word;
+    margin-bottom: 5px;
+  }
+  .talk-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .nick-f { color: #db2777; font-weight: 800; }
+  .nick-m { color: var(--blue); font-weight: 800; }
+  .nick-n { color: var(--teal); font-weight: 800; }
+  .km { color: var(--ink); font-weight: 800; }
+
+  .row-actions { flex-shrink: 0; display: flex; align-items: center; gap: 4px; }
+  .more-dot {
+    width: 22px;
+    height: 36px;
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+    font-size: 18px;
+    padding: 0;
+    cursor: pointer;
+  }
+  .note-btn {
+    width: 48px;
+    height: 46px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #ff3b5c 0%, #d61637 100%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(214, 22, 55, 0.28);
+  }
+  .note-btn:active { transform: scale(0.94); }
+
+  /* ===== Nearby List ===== */
+  .user-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .u-avatar {
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #f1f3f6;
+    border: 1px solid #e2e6ed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+  }
+  .u-avatar.f { background: #fff1f3; border-color: #fecdd3; color: #f43f5e; }
+  .u-avatar.m { background: #eff6ff; border-color: #bfdbfe; color: #3b82f6; }
+  .u-info { flex: 1; min-width: 0; }
+  .u-name { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; margin-bottom: 2px; }
+  .u-bio { font-size: 13px; color: #374151; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u-meta { font-size: 11.5px; color: var(--sub); }
+
+  /* ===== Messages ===== */
+  .msg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .msg-body-wrap { flex: 1; min-width: 0; }
+  .msg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 13px; }
+  .msg-txt { font-size: 14.5px; color: var(--ink); line-height: 1.42; }
+
+  /* ===== More Hub (4-icon grid + boost + charge) ===== */
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .hub-btn {
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: #fff;
+    padding: 14px 4px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #1f2937;
+    cursor: pointer;
+  }
+  .hub-btn:last-child { border-right: 0; }
+  .hub-btn svg { width: 22px; height: 22px; stroke: var(--pink); fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  .hub-btn.active {
+    background: var(--pink-soft);
+    color: var(--pink-deep);
+    box-shadow: inset 0 -2.5px 0 var(--pink);
+  }
+  .more-sub { display: none; }
+  .more-sub.active { display: block; }
+
+  .panel {
+    margin: 10px 12px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .panel h3 { margin: 0 0 10px; font-size: 14.5px; font-weight: 800; }
+  .pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pack {
+    border: 1px solid var(--line);
+    background: #f9fafb;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .pack strong { display: block; font-size: 14px; color: var(--pink-deep); }
+  .pack span { font-size: 11.5px; color: var(--sub); font-weight: 600; }
+  .pack:active { background: var(--pink-soft); border-color: var(--pink); }
+
+  .field { margin-bottom: 9px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+  .input, .select, .textarea {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #d7dce3;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  .textarea { min-height: 86px; resize: vertical; }
+  .pink-full {
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .list-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .list-link:last-child { border-bottom: 0; }
+  .list-link span { font-size: 12px; color: var(--sub); }
+
+  .empty { padding: 48px 16px; text-align: center; color: var(--sub); font-size: 14px; }
+
+  /* ===== Main Nav Bar (now at TOP right below header!) ===== */
+  .bottom-nav {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr 1fr 1fr;
+    align-items: stretch;
+    height: 58px;
+    background: var(--dark-bar);
+    color: #cbd5e1;
+    z-index: 24;
+  }
+  .main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--bg);
+    padding-bottom: calc(16px + var(--safe-b));
+  }
+  .nav-btn {
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+  .nav-btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nav-btn.active {
+    background: #fff;
+    color: var(--pink);
+  }
+  .nav-center {
+    border: 0;
+    background: #1c1f25;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .center-pill {
+    width: 56px;
+    height: 46px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ff3b5c 0%, #d61637 100%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(255, 42, 77, 0.42);
+  }
+  .nav-center:active .center-pill { transform: scale(0.93); }
+  .badge {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 21px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #f97316;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .badge.hide { display: none; }
+
+  /* ===== Modals ===== */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .backdrop.open { display: flex; }
+
+  .note-modal {
+    width: 100%;
+    max-width: 360px;
+    background: #eceef2;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    animation: pop 0.14s ease-out;
+  }
+  @keyframes pop { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .note-head {
+    background: linear-gradient(135deg, #ff3b5c 0%, #d61637 100%);
+    color: #fff;
+    font-size: 16.5px;
+    font-weight: 800;
+    padding: 13px 16px;
+  }
+  .note-body { padding: 14px 15px 15px; }
+  .note-target { font-size: 15px; margin-bottom: 10px; color: var(--ink); }
+  .note-notices { margin: 10px 0 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.55; color: #374151; }
+  .note-acts { display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-top: 1px solid #d1d5db; }
+  .note-acts button {
+    height: 48px;
+    border: 0;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .note-acts button + button { border-left: 1px solid #d1d5db; color: var(--pink-deep); font-weight: 800; }
+
+  .write-modal {
+    width: 100%;
+    max-width: 370px;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .opt-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .opt-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #d7dce3;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: #f9fafb;
+    cursor: pointer;
+  }
+  .thumb-pv { display: none; width: 72px; height: 72px; border-radius: 10px; object-fit: cover; margin-top: 8px; }
+  .thumb-pv.show { display: block; }
+
+  .sheet {
+    width: 100%;
+    max-width: 300px;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .sheet button {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sheet button.danger { color: #dc2626; }
+  .sheet button:last-child { border-bottom: 0; color: var(--sub); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(80px + var(--safe-b));
+    transform: translateX(-50%);
+    background: rgba(17, 24, 39, 0.92);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Crimson Bar -->
+  <header class="topbar">
+    <button type="button" class="choco-pill" id="top-choco-btn"><span style="font-weight:800;font-size:11.5px;opacity:.92;">젤리</span><span id="choco-top-txt">82</span></button>
+    <h1 class="brand">잇톡</h1>
+    <span></span>
+  </header>
+
+  <!-- Main Nav (moved to TOP!) -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="talk">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>토크</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="nearby">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
+      <span>주변</span>
+    </button>
+    <button type="button" class="nav-center" id="center-write-btn" aria-label="글쓰기">
+      <span class="center-pill"><span style="font-size:18px;line-height:1;">+</span><span>글쓰기</span></span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="msg">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      <span>쪽지</span>
+      <span class="badge hide" id="msg-badge">0</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="more">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
+      <span>더보기</span>
+    </button>
+  </nav>
+
+  <!-- Talk Filter Strip -->
+  <div class="strip" id="talk-strip">
+    <div class="strip-left">
+      <button type="button" class="chip active" data-tf="전체">전체</button>
+      <button type="button" class="chip" data-tf="근처">근처순</button>
+      <button type="button" class="chip" data-tf="사진">사진</button>
+      <button type="button" class="chip" data-tf="내글">내토크</button>
+    </div>
+  </div>
+
+  <!-- Nearby Filter Strip (응큼톡 style!) -->
+  <div class="strip hidden" id="nearby-strip">
+    <div class="strip-left">
+      <button type="button" class="chip active" data-nf="전체">전체</button>
+      <button type="button" class="chip" data-nf="f">여자</button>
+      <button type="button" class="chip" data-nf="m">남자</button>
+    </div>
+    <button type="button" class="sort-btn" id="nearby-sort-btn">거리순</button>
+  </div>
+
+  <!-- Msg Utility Strip -->
+  <div class="strip hidden" id="msg-strip">
+    <span id="msg-count-txt" style="font-size:12.5px;font-weight:800;color:#374151;">보낸 쪽지 0통</span>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="chip" id="read-all-btn">전체읽음</button>
+      <button type="button" class="chip" id="del-all-btn">전체삭제</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main" id="main-scroll">
+    <!-- 1. 토크 -->
+    <section class="view active" id="view-talk">
+      <div id="talk-list"></div>
+    </section>
+
+    <!-- 2. 주변 -->
+    <section class="view" id="view-nearby">
+      <div id="nearby-list"></div>
+    </section>
+
+    <!-- 3. 쪽지 -->
+    <section class="view" id="view-msg">
+      <div id="msg-list"></div>
+    </section>
+
+    <!-- 4. 더보기 (클릭한 항목만 표시) -->
+    <section class="view" id="view-more">
+      <div class="hub-grid">
+        <button type="button" class="hub-btn active" data-more-sec="charge">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>충전</span>
+        </button>
+        <button type="button" class="hub-btn" data-more-sec="profile">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>
+          <span>프로필</span>
+        </button>
+        <button type="button" class="hub-btn" data-more-sec="checkin">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="m9 14 2 2 4-4"/></svg>
+          <span>출석+3</span>
+        </button>
+        <button type="button" class="hub-btn" data-more-sec="manage">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>관리</span>
+        </button>
+      </div>
+
+      <div class="panel more-sub active" id="panel-charge">
+        <h3>젤리 충전 (데모 · 실결제 없음) — 보유 <span id="more-choco" style="color:var(--pink-deep);">82젤리</span></h3>
+        <div class="pack-grid">
+          <button type="button" class="pack" data-add="30"><strong>30젤리</strong><span>1,100원</span></button>
+          <button type="button" class="pack" data-add="100"><strong>100젤리</strong><span>3,300원</span></button>
+          <button type="button" class="pack" data-add="300"><strong>300젤리</strong><span>9,900원</span></button>
+          <button type="button" class="pack" data-add="500"><strong>500젤리</strong><span>16,500원</span></button>
+          <button type="button" class="pack" data-add="1000"><strong>1,000젤리</strong><span>33,000원</span></button>
+          <button type="button" class="pack" data-add="3000"><strong>3,000젤리</strong><span>99,000원</span></button>
+        </div>
+        <p style="margin:10px 2px 0;font-size:11.5px;color:var(--sub);">* 부가세(VAT) 포함 · 1젤리 약 33원 · 첫 쪽지 3젤리(약 99원)</p>
+      </div>
+
+      <div class="panel more-sub" id="panel-profile">
+        <h3>내 프로필</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field"><label>닉네임</label><input class="input" id="p-name" type="text" maxlength="16"></div>
+          <div class="field"><label>나이</label><select class="select" id="p-age"><option value="20">20대</option><option value="30">30대</option><option value="40">40대</option><option value="50">50대</option></select></div>
+        </div>
+        <div class="field"><label>성별</label><select class="select" id="p-gender"><option value="m">남</option><option value="f">여</option></select></div>
+        <button type="button" class="pink-full" id="save-profile-btn">저장하기</button>
+      </div>
+
+      <div class="panel more-sub" id="panel-checkin">
+        <h3>24시간 출석 미션 (+3젤리)</h3>
+        <p style="margin:0 0 8px;font-size:13.5px;color:#4b5563;line-height:1.5;">마지막 보상 후 <b>24시간마다</b> 팝업이 뜨며, <b>채팅 글(토크) 1회 작성</b> 시 무료로 <b>젤리 3개</b>가 지급돼요.</p>
+        <p id="checkin-status" style="margin:0 0 12px;font-size:12.5px;color:var(--pink-deep);"></p>
+        <button type="button" class="pink-full" id="hub-checkin-btn">글 쓰고 +3젤리 받기</button>
+      </div>
+
+      <div class="panel more-sub" id="panel-manage" style="padding:2px 14px;">
+        <div class="list-link" id="guide-open-row">이용안내 · 불법신고 안내 <span>보기</span></div>
+        <div class="list-link" id="report-cnt-row">신고 접수 목록 <span id="report-cnt">0건</span></div>
+        <div class="list-link" id="hidden-cnt-row">숨김·차단 목록 초기화 <span id="hidden-cnt">0건</span></div>
+        <div class="list-link" id="policy-open-row">이용약관 · 개인정보처리방침 <span>보기</span></div>
+        <div class="list-link" style="cursor:default;">안내 <span>실결제·성인 콘텐츠 없는 데모</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 출석체크 자동 팝업 Modal ===== -->
+<div class="backdrop" id="checkin-backdrop" role="dialog" aria-modal="true">
+  <div class="note-modal">
+    <div class="note-head">24시간 출석 미션</div>
+    <div class="note-body" style="text-align:center;">
+      <div style="font-size:28px;font-weight:900;color:var(--pink-deep);letter-spacing:-0.5px;margin:2px 0 6px;">+3젤리</div>
+      <div id="ci-modal-msg" style="font-size:14.5px;font-weight:700;color:var(--ink);margin-bottom:10px;">토크 글 1회 작성하면 3젤리를 드려요!</div>
+      <ul class="note-notices" style="text-align:left;">
+        <li>* 글 작성 후 지급 시각 기준 <b>24시간 뒤</b> 다시 팝업이 떠요.</li>
+        <li>* 현재 <b id="ci-modal-cur">0</b>젤리를 소지하고 있습니다.</li>
+      </ul>
+    </div>
+    <div class="note-acts">
+      <button type="button" id="ci-later">나중에</button>
+      <button type="button" id="ci-claim">글쓰기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 쪽지보내기 Modal ===== -->
+<div class="backdrop" id="note-backdrop" role="dialog" aria-modal="true">
+  <div class="note-modal">
+    <div class="note-head">쪽지보내기</div>
+    <div class="note-body">
+      <div class="note-target"><span id="note-nick" class="nick-f">닉네임</span> <span id="note-sub"></span></div>
+      <input type="text" class="input" id="note-input" maxlength="120" placeholder="메시지를 입력하세요">
+      <ul class="note-notices">
+        <li>* 쪽지 발송시에 <b>3젤리</b>가 차감됩니다.</li>
+        <li>* 현재 <b id="note-cur">82</b>젤리를 소지하고 있습니다.</li>
+      </ul>
+    </div>
+    <div class="note-acts">
+      <button type="button" id="note-cancel">취소</button>
+      <button type="button" id="note-send">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 글쓰기 Modal (with Boost & Flash Timer!) ===== -->
+<div class="backdrop" id="write-backdrop" role="dialog" aria-modal="true">
+  <div class="write-modal">
+    <div class="note-head" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>토크 등록</span>
+      <button type="button" id="write-close" style="border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <div style="padding:14px 16px;">
+      <div id="write-reward-hint" style="display:none;margin:0 0 10px;padding:8px 10px;border-radius:8px;background:#fff1f2;color:var(--pink-deep);font-size:12.5px;font-weight:700;">지금 글 등록하면 출석 보상 +3젤리가 지급돼요!</div>
+      <textarea class="textarea" id="w-text" maxlength="160" placeholder="지금 근처 이웃에게 남길 한마디를 써 보세요."></textarea>
+      <input type="file" id="w-photo" accept="image/*" style="margin-top:10px;font-size:12.5px;">
+      <img id="w-pv" class="thumb-pv" alt="미리보기">
+    </div>
+    <div class="note-acts">
+      <button type="button" id="write-cancel">취소</button>
+      <button type="button" id="write-submit">등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Row Action Sheet ===== -->
+<div class="backdrop" id="sheet-backdrop">
+  <div class="sheet">
+    <button type="button" id="sh-del" class="danger" style="display:none;">내 글 삭제</button>
+    <button type="button" id="sh-hide">숨기기(차단)</button>
+    <button type="button" id="sh-report" class="danger">신고하기</button>
+    <button type="button" id="sh-cancel">취소</button>
+  </div>
+</div>
+
+<!-- ===== Guide Modal (이용안내 · 불법신고 안내) ===== -->
+<div class="backdrop" id="guide-backdrop" role="dialog" aria-modal="true">
+  <div class="write-modal" style="max-height:82vh;display:flex;flex-direction:column;">
+    <div class="note-head" style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+      <span>이용안내 · 불법신고 안내</span>
+      <button type="button" id="guide-close" style="border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <div style="padding:14px 16px;overflow-y:auto;font-size:13px;line-height:1.62;color:#374151;">
+      <h4 style="margin:2px 0 4px;font-size:14px;color:#111827;">1. 기본 이용방법</h4>
+      <ul style="margin:0 0 10px;padding-left:18px;">
+        <li>토크 글쓰기·목록 열람은 <b>무료</b>예요.</li>
+        <li>상대에게 첫 쪽지를 보낼 때 <b>3젤리</b>가 차감돼요.</li>
+        <li>마지막 보상 후 <b>24시간마다</b> 팝업이 뜨며, <b>토크 글 1회 작성</b> 시 무료로 <b>+3젤리</b>가 지급돼요.</li>
+        <li><b>주변</b> 탭에서 거리순·접속순·성별 필터로 이웃을 찾을 수 있어요.</li>
+      </ul>
+
+      <h4 style="margin:10px 0 4px;font-size:14px;color:#111827;">2. 젤리 결제 · 미성년자 제한</h4>
+      <ul style="margin:0 0 10px;padding-left:18px;">
+        <li>모든 상품 가격은 <b>부가세(VAT) 포함</b> 기준입니다.</li>
+        <li>스토어 정책에 따라 만 19세 미만 미성년자 계정은 결제가 제한될 수 있습니다.</li>
+        <li>미사용 유료 젤리는 관계 법령 및 스토어 정책에 따라 청약철회·환불이 가능합니다.</li>
+      </ul>
+
+      <h4 style="margin:10px 0 4px;font-size:14px;color:#111827;">3. 금지 행위 및 제재 기준</h4>
+      <ul style="margin:0 0 10px;padding-left:18px;">
+        <li>조건만남·성매매 알선·음란물·불법 촬영물 게시 및 요구</li>
+        <li>금전 요구·선입금 사기·로맨스스캠·피싱·불법 도박·광고 도배</li>
+        <li>타인 사진 도용·욕설·협박·스토킹·개인정보 유출</li>
+        <li>위반 시 사전 경고 없이 <b>게시물 삭제 및 계정 영구 정지</b>되며, 관련 기록은 수사기관 요청 시 법령에 따라 제공됩니다.</li>
+      </ul>
+
+      <h4 style="margin:10px 0 4px;font-size:14px;color:#111827;">4. 신고 · 차단 및 외부 도움</h4>
+      <ul style="margin:0;padding-left:18px;">
+        <li>문제 글·상대는 각 항목의 <b>⋮</b> 버튼으로 즉시 <b>숨기기/차단·신고</b>하세요.</li>
+        <li>사이버범죄 신고: <b>경찰청 182</b> (ecrm.police.go.kr)</li>
+        <li>청소년 보호·상담: <b>1388</b> / 불법정보 신고: <b>방송통신심의위원회 1377</b></li>
+      </ul>
+    </div>
+    <div style="border-top:1px solid #e9ecf1;flex-shrink:0;">
+      <button type="button" id="guide-ok" style="width:100%;height:46px;border:0;background:#fff;color:var(--pink-deep);font-size:14.5px;font-weight:800;cursor:pointer;">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Policy Modal (이용약관 · 개인정보처리방침) ===== -->
+<div class="backdrop" id="policy-backdrop" role="dialog" aria-modal="true">
+  <div class="write-modal" style="max-height:80vh;display:flex;flex-direction:column;">
+    <div class="note-head" style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+      <span>이용약관 · 개인정보처리방침</span>
+      <button type="button" id="policy-close" style="border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <div style="padding:14px 16px;overflow-y:auto;font-size:13px;line-height:1.6;color:#374151;">
+      <p style="margin:0 0 10px;color:#6b7280;font-size:12px;">시행일: 2026년 12월 23일 (실서비스 전 운영 이메일·사업자 정보 기입 필요)</p>
+      <h4 style="margin:12px 0 4px;font-size:14px;color:#111827;">1. 이용약관</h4>
+      <p style="margin:0 0 6px;">잇톡은 위치 기반 동네 수다·쪽지 및 가상 재화("젤리") 이용 서비스를 제공합니다.</p>
+      <ul style="margin:0 0 10px;padding-left:18px;">
+        <li>불법 성매매·조건만남·음란물 유포 및 알선 금지</li>
+        <li>금전 요구·사기·피싱·도박·불법 광고 금지</li>
+        <li>도용·욕설·협박·괴롭힘 금지 (위반 시 즉시 삭제 및 영구 정지)</li>
+        <li>미사용 유료 젤리는 전자상거래법·스토어 정책에 따라 환불 가능</li>
+      </ul>
+      <h4 style="margin:12px 0 4px;font-size:14px;color:#111827;">2. 개인정보처리방침</h4>
+      <ul style="margin:0 0 10px;padding-left:18px;">
+        <li>수집 항목: 닉네임, 성별, 연령대, 로그인 식별자 (선택: 프로필 사진, 위치 정보)</li>
+        <li>보유 기간: 회원 탈퇴 시 지체 없이 파기 (법정 결제·분쟁 기록은 최대 5년)</li>
+        <li>계정 삭제: 탈퇴 메뉴 또는 운영 이메일 요청 후 영업일 3일 이내 처리</li>
+      </ul>
+      <h4 style="margin:12px 0 4px;font-size:14px;color:#111827;">3. 신고 · 차단 안내</h4>
+      <p style="margin:0;">부적절한 글이나 이용자는 각 항목의 <b>⋮</b> 메뉴에서 즉시 숨기기·차단·신고할 수 있습니다.</p>
+    </div>
+    <div style="border-top:1px solid #e9ecf1;flex-shrink:0;">
+      <button type="button" id="policy-ok" style="width:100%;height:46px;border:0;background:#fff;color:var(--pink-deep);font-size:14.5px;font-weight:800;cursor:pointer;">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const NOTE_COST = 3;
+  const PIN_COST = 5;
+  const CHECKIN_REWARD = 3;
+  const CHECKIN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+  const CHOCO_KEY = 'dt_choco';
+  const NICK_KEY = 'dt_my_nick';
+  const PROFILE_KEY = 'dt_profile_v1';
+  const HIDDEN_KEY = 'dt_hidden_ids';
+  const REPORTS_KEY = 'dt_reports_v1';
+  const CHECKIN_AT_KEY = 'dt_checkin_at';
+  const CHECKIN_DISMISS_KEY = 'dt_checkin_dismissed_for';
+  let checkinTimer = null;
+
+  let myCoords = null;
+  let currentTab = 'talk';
+  let tFilter = '전체';
+  let nGender = '전체';
+  let nSort = '거리순';
+  let pendingNote = null;
+  let pendingThumb = '';
+  let sheetTarget = null;
+
+  const toastEl = document.getElementById('toast');
+  let tTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+  }
+
+  const USERS = [
+    { id: 'u1', nick: '달리기좋아', gender: 'f', age: 27, distKm: 0.6, lat: 37.582, lng: 126.982, bio: '저녁 5km 러닝 메이트 구해요', fast: true, lastSec: 4, bg: '#ec4899' },
+    { id: 'u2', nick: '조용한수다', gender: 'f', age: 30, distKm: 1.2, lat: 37.579, lng: 126.971, bio: '편하게 수다 떨 동네 이웃', fast: true, lastSec: 18, bg: '#f43f5e' },
+    { id: 'u3', nick: '퇴근보드', gender: 'm', age: 32, distKm: 2.3, lat: 37.566, lng: 126.991, bio: '평일 퇴근 후 보드게임 한 판', fast: false, lastSec: 9, bg: '#2563eb' },
+    { id: 'u4', nick: '겨울이야기', gender: 'f', age: 33, distKm: 4.1, lat: 37.551, lng: 126.942, bio: '야경 드라이브·사진 좋아요', fast: true, lastSec: 42, bg: '#9333ea' },
+    { id: 'u5', nick: '아침등산', gender: 'm', age: 41, distKm: 3.0, lat: 37.585, lng: 126.960, bio: '주말 아침 가볍게 등산하실 분', fast: false, lastSec: 15, bg: '#0d9488' },
+    { id: 'u6', nick: '주말라이딩', gender: 'm', age: 38, distKm: 6.2, lat: 37.549, lng: 126.925, bio: '한강 자전거 같이 타실 분', fast: true, lastSec: 2, bg: '#0284c7' }
+  ];
+
+  const SEEDS = [
+    { id: 't1', nick: '달리기좋아', gender: 'f', age: 27, distKm: 0.6, lat: 37.582, lng: 126.982, text: '오늘 저녁 가볍게 5km 뛰실 분 계신가요?', fast: true, ts: Date.now() - 1000 * 25 },
+    { id: 't2', nick: '조용한수다', gender: 'f', age: 30, distKm: 1.2, lat: 37.579, lng: 126.971, text: 'ㅎㅇ 저녁 뭐 드실 예정이세요?', fast: true, ts: Date.now() - 1000 * 75 },
+    { id: 't3', nick: '퇴근보드', gender: 'm', age: 32, distKm: 2.3, lat: 37.566, lng: 126.991, text: '퇴근하고 보드게임 한 판 하실 분 구해요', ts: Date.now() - 1000 * 190 },
+    { id: 't4', nick: '겨울이야기', gender: 'f', age: 33, distKm: 4.1, lat: 37.551, lng: 126.942, text: '오늘 밤 시야 좋아서 드라이브 가기 딱이네요', fast: true, ts: Date.now() - 1000 * 540 },
+    { id: 't5', nick: '아침등산', gender: 'm', age: 41, distKm: 3.0, lat: 37.585, lng: 126.960, text: '주말 아침 산책·등산 함께하실 이웃분!', ts: Date.now() - 1000 * 960 }
+  ];
+
+  function haversine(a, b, c, d) {
+    const R = 6371, dl = (c - a) * Math.PI / 180, dn = (d - b) * Math.PI / 180;
+    const x = Math.sin(dl / 2) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(dn / 2) ** 2;
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)) * 10) / 10;
+  }
+  function km(item) {
+    if (myCoords && typeof item.lat === 'number' && typeof item.lng === 'number') return haversine(myCoords.lat, myCoords.lng, item.lat, item.lng);
+    if (typeof item.distKm === 'number') return item.distKm;
+    const n = parseFloat(String(item.dist || '1.5').replace(/[^0-9.]/g, ''));
+    return Number.isFinite(n) ? n : 1.5;
+  }
+
+  function getChoco() {
+    const r = localStorage.getItem(CHOCO_KEY);
+    return (r !== null && Number.isFinite(parseInt(r, 10))) ? parseInt(r, 10) : 82;
+  }
+  function setChoco(n) {
+    localStorage.setItem(CHOCO_KEY, String(Math.max(0, Math.floor(n))));
+    renderChoco();
+  }
+  function renderChoco() {
+    const c = getChoco();
+    document.getElementById('choco-top-txt').textContent = c.toLocaleString('ko-KR');
+    document.getElementById('more-choco').textContent = c.toLocaleString('ko-KR') + '젤리';
+  }
+  function getProfile() {
+    try {
+      const s = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+      return { name: s.name || localStorage.getItem(NICK_KEY) || '이웃', age: s.age || '40', gender: s.gender || 'm' };
+    } catch { return { name: localStorage.getItem(NICK_KEY) || '이웃', age: '40', gender: 'm' }; }
+  }
+  function getHidden() { try { return JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]'); } catch { return []; } }
+  function addHidden(id) { const s = new Set(getHidden()); s.add(id); localStorage.setItem(HIDDEN_KEY, JSON.stringify([...s])); }
+  function getReports() { try { return JSON.parse(localStorage.getItem(REPORTS_KEY) || '[]'); } catch { return []; } }
+  function addReport(nick, text) {
+    const l = getReports(); l.unshift({ nick, text: String(text || '').slice(0, 60) });
+    localStorage.setItem(REPORTS_KEY, JSON.stringify(l));
+  }
+  function getPins() { try { return JSON.parse(localStorage.getItem('dt_pins_v1') || '[]'); } catch { return []; } }
+  function addPin(id) { const s = new Set(getPins()); s.add(id); localStorage.setItem('dt_pins_v1', JSON.stringify([...s])); }
+
+  function getTalks() {
+    const hidden = new Set(getHidden());
+    const pins = new Set(getPins());
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('dt_post_')) continue;
+      try {
+        const p = JSON.parse(localStorage.getItem(k));
+        if (!p || !p.id) continue;
+        if (p.id === 'p_v2_2' || (p.theme && String(p.theme).includes('카페'))) continue;
+        if (['p1', 'p2', 'p3', 'p_v2_1', 'p_v2_3', 'p_v2_4', 'p_v2_5', 'p_v2_6', 'p_v2_7', 'p_v2_8'].includes(p.id)) continue;
+        if (hidden.has(p.id)) continue;
+        out.push({ ...p, pinned: false });
+      } catch {}
+    }
+    const ids = new Set(out.map(x => x.id));
+    for (const s of SEEDS) if (!hidden.has(s.id) && !ids.has(s.id)) out.push({ ...s, pinned: false });
+    out.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return out;
+  }
+
+  function getMsgs() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('dt_msg_')) continue;
+      try { const m = JSON.parse(localStorage.getItem(k)); if (m && m.id) out.push(m); } catch {}
+    }
+    out.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return out;
+  }
+
+  function rel(ts) {
+    if (!ts) return '방금전';
+    const d = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (d < 60) return d + '초전';
+    if (d < 3600) return Math.floor(d / 60) + '분전';
+    if (d < 86400) return Math.floor(d / 3600) + '시간전';
+    return Math.floor(d / 86400) + '일전';
+  }
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderTalks() {
+    const me = getProfile().name;
+    const isSvg = (s) => typeof s === 'string' && s.startsWith('data:image/svg+xml');
+    let list = getTalks().map(p => ({ ...p, _km: km(p) }));
+    if (tFilter === '근처') list.sort((a, b) => a._km - b._km);
+    else if (tFilter === '사진') list = list.filter(p => p.thumb && !isSvg(p.thumb));
+    else if (tFilter === '내글') list = list.filter(p => p.nick === me);
+
+    document.getElementById('talk-list').innerHTML = list.length ? list.map(p => {
+      const g = p.gender || 'n';
+      const thumb = (p.thumb && !isSvg(p.thumb)) ? `<img class="talk-thumb" src="${p.thumb}" alt="사진">` : '';
+      const bdgs = [
+        p.fast ? '<span class="bdg bdg-fast">빠른답장</span>' : ''
+      ].filter(Boolean).join('');
+      return `
+        <article class="talk-row">
+          ${thumb}
+          <div class="talk-body">
+            ${bdgs ? `<div class="badges">${bdgs}</div>` : ''}
+            <div class="talk-text">${esc(p.text)}</div>
+            <div class="talk-meta">
+              <span>${rel(p.ts)}</span>
+              <span class="nick-${g}">${esc(p.nick)}${p.age ? '(' + p.age + '세)' : ''}</span>
+              <span class="km">${p._km}km</span>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="more-dot" data-more-id="${esc(p.id)}" data-more-nick="${esc(p.nick)}" data-more-text="${esc(p.text)}" data-more-mine="${p.nick === me ? '1' : '0'}">⋮</button>
+            <button type="button" class="note-btn" data-note-nick="${esc(p.nick)}" data-note-gender="${g}" data-note-sub="${p.age ? p.age + '세 · ' : ''}${p._km}km">
+              <span>쪽지</span><span>쓰기</span>
+            </button>
+          </div>
+        </article>`;
+    }).join('') : '<div class="empty">조건에 맞는 토크가 없어요.</div>';
+  }
+
+  const SILHOUETTE_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12Zm0 2c-4.1 0-7.5 2.2-7.5 5v1h15v-1c0-2.8-3.4-5-7.5-5Z"/></svg>';
+
+  function renderNearby() {
+    let list = USERS.map(u => ({ ...u, _km: km(u) }));
+    if (nGender !== '전체') list = list.filter(u => u.gender === nGender);
+    if (nSort === '거리순') list.sort((a, b) => a._km - b._km);
+    else list.sort((a, b) => a.lastSec - b.lastSec);
+
+    document.getElementById('nearby-list').innerHTML = list.map(u => `
+      <div class="user-row">
+        <div class="u-avatar ${u.gender}">${SILHOUETTE_SVG}</div>
+        <div class="u-info">
+          <div class="u-name">
+            <span class="nick-${u.gender}">${esc(u.nick)}</span>
+            <span style="font-size:12px;color:#6b7280;font-weight:600;">${u.age}세</span>
+            ${u.fast ? '<span class="bdg bdg-fast">빠른답장</span>' : ''}
+          </div>
+          <div class="u-bio">${esc(u.bio)}</div>
+          <div class="u-meta"><b style="color:#111827;">${u._km}km</b> · ${u.lastSec}초전 접속</div>
+        </div>
+        <button type="button" class="note-btn" data-note-nick="${esc(u.nick)}" data-note-gender="${u.gender}" data-note-sub="${u.age}세 · ${u._km}km">
+          <span>쪽지</span><span>쓰기</span>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function renderMsgs() {
+    const msgs = getMsgs();
+    const unread = msgs.filter(m => !m.read).length;
+    const badge = document.getElementById('msg-badge');
+    document.getElementById('msg-count-txt').textContent = `보낸 쪽지 ${msgs.length}통`;
+    if (unread > 0) { badge.textContent = unread > 99 ? '99+' : String(unread); badge.classList.remove('hide'); }
+    else badge.classList.add('hide');
+
+    document.getElementById('msg-list').innerHTML = msgs.length ? msgs.map(m => `
+      <div class="msg-row">
+        <div class="u-avatar f" style="width:42px;height:42px;">${SILHOUETTE_SVG}</div>
+        <div class="msg-body-wrap">
+          <div class="msg-top">
+            <strong style="color:var(--pink-deep);">${esc(m.to)}</strong>
+            <span style="font-size:11.5px;color:#6b7280;">${esc(m.time || rel(m.ts))}</span>
+          </div>
+          <div class="msg-txt">${esc(m.text)}</div>
+        </div>
+      </div>
+    `).join('') : '<div class="empty">보낸 쪽지가 아직 없어요.</div>';
+  }
+
+  function renderMore() {
+    const p = getProfile();
+    document.getElementById('p-name').value = p.name;
+    document.getElementById('p-age').value = p.age;
+    document.getElementById('p-gender').value = p.gender;
+    document.getElementById('report-cnt').textContent = getReports().length + '건';
+    document.getElementById('hidden-cnt').textContent = getHidden().length + '건';
+    renderCheckin();
+    renderChoco();
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+    document.getElementById('talk-strip').classList.toggle('hidden', tab !== 'talk');
+    document.getElementById('nearby-strip').classList.toggle('hidden', tab !== 'nearby');
+    document.getElementById('msg-strip').classList.toggle('hidden', tab !== 'msg');
+    if (tab === 'talk') renderTalks();
+    if (tab === 'nearby') renderNearby();
+    if (tab === 'msg') renderMsgs();
+    if (tab === 'more') renderMore();
+    document.getElementById('main-scroll').scrollTop = 0;
+  }
+
+  function switchMoreSec(sec) {
+    document.querySelectorAll('[data-more-sec]').forEach(b => b.classList.toggle('active', b.dataset.moreSec === sec));
+    document.querySelectorAll('.more-sub').forEach(p => p.classList.toggle('active', p.id === 'panel-' + sec));
+  }
+  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.getElementById('top-choco-btn').addEventListener('click', () => { switchTab('more'); switchMoreSec('charge'); });
+  document.querySelectorAll('[data-more-sec]').forEach(b => b.addEventListener('click', () => switchMoreSec(b.dataset.moreSec)));
+
+  document.querySelectorAll('[data-tf]').forEach(c => c.addEventListener('click', () => {
+    tFilter = c.dataset.tf;
+    document.querySelectorAll('[data-tf]').forEach(x => x.classList.toggle('active', x === c));
+    renderTalks();
+  }));
+  document.querySelectorAll('[data-nf]').forEach(c => c.addEventListener('click', () => {
+    nGender = c.dataset.nf;
+    document.querySelectorAll('[data-nf]').forEach(x => x.classList.toggle('active', x === c));
+    renderNearby();
+  }));
+  document.getElementById('nearby-sort-btn').addEventListener('click', () => {
+    nSort = nSort === '거리순' ? '접속순' : '거리순';
+    document.getElementById('nearby-sort-btn').textContent = nSort;
+    renderNearby();
+  });
+
+  // 24-hour rolling check-in (+3 jelly)
+  function getCheckinState() {
+    const last = parseInt(localStorage.getItem(CHECKIN_AT_KEY) || '0', 10) || 0;
+    const nextAt = last ? last + CHECKIN_COOLDOWN_MS : 0;
+    const remainMs = Math.max(0, nextAt - Date.now());
+    return { last, nextAt, remainMs, ready: remainMs === 0 };
+  }
+  function fmtRemain(ms) {
+    const totalMin = Math.max(1, Math.ceil(ms / 60000));
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    if (h > 0 && m > 0) return `${h}시간 ${m}분`;
+    if (h > 0) return `${h}시간`;
+    return `${m}분`;
+  }
+  function fmtNextTime(ts) {
+    const d = new Date(ts);
+    const mo = d.getMonth() + 1;
+    const day = d.getDate();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${mo}/${day} ${hh}:${mm}`;
+  }
+  function renderCheckin() {
+    const st = getCheckinState();
+    const hubBtn = document.getElementById('hub-checkin-btn');
+    const statusEl = document.getElementById('checkin-status');
+    const hintEl = document.getElementById('write-reward-hint');
+    if (st.ready) {
+      hubBtn.textContent = `글 쓰고 +${CHECKIN_REWARD}젤리 받기`;
+      hubBtn.classList.remove('done');
+      if (statusEl) statusEl.textContent = '지금 토크 글 1회 작성하면 바로 +3젤리를 받을 수 있어요.';
+      if (hintEl) hintEl.style.display = 'block';
+    } else {
+      const left = fmtRemain(st.remainMs);
+      hubBtn.textContent = `보상 완료 · ${left} 남음`;
+      hubBtn.classList.add('done');
+      if (statusEl) statusEl.innerHTML = `다음 자동 팝업: <b>${fmtNextTime(st.nextAt)}</b> (${left} 남음)`;
+      if (hintEl) hintEl.style.display = 'none';
+    }
+  }
+  const ciBg = document.getElementById('checkin-backdrop');
+  function closeCheckinModal(markDismissed) {
+    ciBg.classList.remove('open');
+    if (markDismissed) {
+      const st = getCheckinState();
+      try { sessionStorage.setItem(CHECKIN_DISMISS_KEY, String(st.last || 'first')); } catch (e) {}
+    }
+  }
+  function openCheckinModal() {
+    const st = getCheckinState();
+    if (!st.ready) return;
+    document.getElementById('ci-modal-cur').textContent = getChoco().toLocaleString('ko-KR');
+    document.getElementById('ci-modal-msg').textContent = st.last
+      ? '24시간이 지났어요! 글 1회 작성하면 3젤리를 드려요.'
+      : '첫 글 1회 작성하면 3젤리를 드려요!';
+    ciBg.classList.add('open');
+  }
+  function maybeAutoOpenCheckin() {
+    const st = getCheckinState();
+    if (!st.ready) return;
+    if (document.querySelector('.backdrop.open')) return;
+    let dismissed = null;
+    try { dismissed = sessionStorage.getItem(CHECKIN_DISMISS_KEY); } catch (e) {}
+    if (dismissed === String(st.last || 'first')) return;
+    openCheckinModal();
+  }
+  function scheduleCheckinTimer() {
+    if (checkinTimer) { clearTimeout(checkinTimer); checkinTimer = null; }
+    const st = getCheckinState();
+    if (st.ready) {
+      maybeAutoOpenCheckin();
+      return;
+    }
+    const wait = Math.min(st.remainMs + 250, 2147483000);
+    checkinTimer = setTimeout(() => {
+      renderCheckin();
+      maybeAutoOpenCheckin();
+    }, wait);
+  }
+  function handleCheckinTap() {
+    const st = getCheckinState();
+    if (!st.ready) {
+      toast(`다음 미션까지 ${fmtRemain(st.remainMs)} 남았어요 (${fmtNextTime(st.nextAt)} 팝업)`);
+      renderCheckin();
+      return;
+    }
+    closeCheckinModal(false);
+    openWriteModal();
+  }
+  document.getElementById('ci-later').addEventListener('click', () => closeCheckinModal(true));
+  document.getElementById('ci-claim').addEventListener('click', handleCheckinTap);
+  ciBg.addEventListener('click', e => { if (e.target === ciBg) closeCheckinModal(true); });
+  document.getElementById('hub-checkin-btn').addEventListener('click', handleCheckinTap);
+
+  // Charge & Reset
+  document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+    const n = parseInt(b.dataset.add, 10) || 0;
+    setChoco(getChoco() + n);
+    toast(`테스트 젤리 +${n.toLocaleString('ko-KR')}개 충전!`);
+  }));
+  document.getElementById('hidden-cnt-row').addEventListener('click', () => {
+    localStorage.removeItem(HIDDEN_KEY);
+    renderMore(); toast('숨김/차단 목록을 초기화했어요');
+  });
+  document.getElementById('report-cnt-row').addEventListener('click', () => {
+    const c = getReports().length;
+    toast(c ? `신고 내역 ${c}건 접수됨` : '신고 내역이 없어요');
+  });
+
+  // Guide Modal
+  const guideBg = document.getElementById('guide-backdrop');
+  const closeGuide = () => guideBg.classList.remove('open');
+  document.getElementById('guide-open-row').addEventListener('click', () => guideBg.classList.add('open'));
+  document.getElementById('guide-close').addEventListener('click', closeGuide);
+  document.getElementById('guide-ok').addEventListener('click', closeGuide);
+  guideBg.addEventListener('click', e => { if (e.target === guideBg) closeGuide(); });
+
+  // Policy Modal
+  const policyBg = document.getElementById('policy-backdrop');
+  const closePolicy = () => policyBg.classList.remove('open');
+  document.getElementById('policy-open-row').addEventListener('click', () => policyBg.classList.add('open'));
+  document.getElementById('policy-close').addEventListener('click', closePolicy);
+  document.getElementById('policy-ok').addEventListener('click', closePolicy);
+  policyBg.addEventListener('click', e => { if (e.target === policyBg) closePolicy(); });
+
+  // Save profile
+  document.getElementById('save-profile-btn').addEventListener('click', () => {
+    const name = document.getElementById('p-name').value.trim() || '이웃';
+    const age = document.getElementById('p-age').value;
+    const gender = document.getElementById('p-gender').value;
+    localStorage.setItem(NICK_KEY, name);
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, age, gender }));
+    toast('프로필 저장 완료!');
+  });
+
+  // Message actions
+  document.getElementById('read-all-btn').addEventListener('click', () => {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('dt_msg_')) {
+        try { const m = JSON.parse(localStorage.getItem(k)); m.read = true; localStorage.setItem(k, JSON.stringify(m)); } catch {}
+      }
+    }
+    renderMsgs(); toast('전체 읽음 처리했어요');
+  });
+  document.getElementById('del-all-btn').addEventListener('click', () => {
+    const ks = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dt_msg_')) ks.push(k); }
+    ks.forEach(k => localStorage.removeItem(k));
+    renderMsgs(); toast('쪽지함을 비웠어요');
+  });
+
+  // Note Modal
+  const noteBg = document.getElementById('note-backdrop');
+  const noteIn = document.getElementById('note-input');
+  function closeNote() { noteBg.classList.remove('open'); pendingNote = null; }
+  document.getElementById('note-cancel').addEventListener('click', closeNote);
+  noteBg.addEventListener('click', e => { if (e.target === noteBg) closeNote(); });
+  function sendNote() {
+    if (!pendingNote) return;
+    const text = noteIn.value.trim();
+    if (!text) { toast('메시지를 입력하세요'); noteIn.focus(); return; }
+    const cur = getChoco();
+    if (cur < NOTE_COST) { toast('젤리가 부족해요. 더보기에서 충전하세요!'); return; }
+    setChoco(cur - NOTE_COST);
+    const id = 'm' + Date.now();
+    const now = new Date();
+    const h = now.getHours();
+    const time = `${h >= 12 ? '오후' : '오전'} ${String(h % 12 || 12).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    localStorage.setItem('dt_msg_' + id, JSON.stringify({ id, to: pendingNote.nick, text, time, read: false, ts: Date.now() }));
+    const to = pendingNote.nick;
+    closeNote(); renderMsgs();
+    toast(`${to}님께 쪽지 발송 (-${NOTE_COST}젤리)`);
+  }
+  document.getElementById('note-send').addEventListener('click', sendNote);
+  noteIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendNote(); } });
+
+  // Write Modal
+  const writeBg = document.getElementById('write-backdrop');
+  function closeWrite() { writeBg.classList.remove('open'); }
+  function openWriteModal() {
+    pendingThumb = '';
+    document.getElementById('w-text').value = '';
+    document.getElementById('w-photo').value = '';
+    document.getElementById('w-pv').classList.remove('show');
+    renderCheckin();
+    writeBg.classList.add('open');
+  }
+  document.getElementById('center-write-btn').addEventListener('click', openWriteModal);
+  document.getElementById('write-close').addEventListener('click', closeWrite);
+  document.getElementById('write-cancel').addEventListener('click', closeWrite);
+  writeBg.addEventListener('click', e => { if (e.target === writeBg) closeWrite(); });
+
+  document.getElementById('w-photo').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = 240; c.height = 240;
+        const ctx = c.getContext('2d');
+        const ratio = Math.max(240 / img.width, 240 / img.height);
+        ctx.drawImage(img, (240 - img.width * ratio) / 2, (240 - img.height * ratio) / 2, img.width * ratio, img.height * ratio);
+        pendingThumb = c.toDataURL('image/jpeg', 0.72);
+        const pv = document.getElementById('w-pv');
+        pv.src = pendingThumb; pv.classList.add('show');
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  });
+
+  document.getElementById('write-submit').addEventListener('click', () => {
+    const text = document.getElementById('w-text').value.trim();
+    if (!text) { toast('내용을 입력해 주세요'); return; }
+    const p = getProfile();
+    const id = 'p' + Date.now();
+    localStorage.setItem('dt_post_' + id, JSON.stringify({
+      id, nick: p.name, gender: p.gender, age: p.age, distKm: 0.1, text,
+      fast: true, thumb: pendingThumb || undefined, ts: Date.now()
+    }));
+    const ci = getCheckinState();
+    let rewarded = false;
+    if (ci.ready) {
+      localStorage.setItem(CHECKIN_AT_KEY, String(Date.now()));
+      try { sessionStorage.removeItem(CHECKIN_DISMISS_KEY); } catch (e) {}
+      setChoco(getChoco() + CHECKIN_REWARD);
+      rewarded = true;
+    }
+    closeWrite();
+    renderCheckin();
+    if (rewarded) scheduleCheckinTimer();
+    switchTab('talk');
+    toast(rewarded
+      ? `토크 등록 완료! 출석 보상 +${CHECKIN_REWARD}젤리 지급 (24시간 후 다시 팝업)`
+      : '토크 등록 완료! (무료)');
+  });
+
+  // Action Sheet
+  const shBg = document.getElementById('sheet-backdrop');
+  document.getElementById('sh-cancel').addEventListener('click', () => shBg.classList.remove('open'));
+  shBg.addEventListener('click', e => { if (e.target === shBg) shBg.classList.remove('open'); });
+  document.getElementById('sh-del').addEventListener('click', () => {
+    if (!sheetTarget) return;
+    localStorage.removeItem('dt_post_' + sheetTarget.id);
+    addHidden(sheetTarget.id); shBg.classList.remove('open'); renderTalks(); toast('삭제했어요');
+  });
+  document.getElementById('sh-hide').addEventListener('click', () => {
+    if (!sheetTarget) return;
+    addHidden(sheetTarget.id); shBg.classList.remove('open'); renderTalks(); toast('숨김 처리했어요');
+  });
+  document.getElementById('sh-report').addEventListener('click', () => {
+    if (!sheetTarget) return;
+    addReport(sheetTarget.nick, sheetTarget.text);
+    addHidden(sheetTarget.id); shBg.classList.remove('open'); renderTalks(); toast('신고 접수됐어요');
+  });
+
+  document.addEventListener('click', e => {
+    const nb = e.target.closest('[data-note-nick]');
+    if (nb) {
+      pendingNote = { nick: nb.dataset.noteNick };
+      const nEl = document.getElementById('note-nick');
+      nEl.textContent = nb.dataset.noteNick;
+      nEl.className = 'nick-' + (nb.dataset.noteGender || 'n');
+      document.getElementById('note-sub').textContent = `(${nb.dataset.noteSub})`;
+      document.getElementById('note-cur').textContent = String(getChoco());
+      noteIn.value = '';
+      noteBg.classList.add('open');
+      setTimeout(() => noteIn.focus(), 60);
+      return;
+    }
+    const mb = e.target.closest('[data-more-id]');
+    if (mb) {
+      sheetTarget = { id: mb.dataset.moreId, nick: mb.dataset.moreNick, text: mb.dataset.moreText, mine: mb.dataset.moreMine === '1' };
+      document.getElementById('sh-del').style.display = sheetTarget.mine ? 'block' : 'none';
+      shBg.classList.add('open');
+    }
+  });
+
+  renderChoco();
+  renderCheckin();
+  renderTalks();
+  renderMsgs();
+  setTimeout(scheduleCheckinTimer, 350);
+  setInterval(() => { renderCheckin(); maybeAutoOpenCheckin(); }, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { renderCheckin(); scheduleCheckinTimer(); }
+  });
+})();
+</script>
+</body>
+</html>
